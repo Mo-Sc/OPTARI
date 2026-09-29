@@ -67,35 +67,40 @@ class Config:
     )
     titles: dict[str, str] = field(
         default_factory=lambda: {
-            "raw": "Raw time series",
+            "raw": "Data Loading",
             "reconstruction": "Reconstruction",
-            "unmixed": "Unmixed",
+            "unmixed": "Unmixing",
             "us": "Ultrasound",
             "segmentation": "Segmentation",
-            "roi": "Unmixed + ROI",
+            "roi": "ROI Data Extraction",
         }
     )
-    # panel -> [(step, variant, label template, count field), ...] into timings.json's
+    # panel -> [(step, variant, label template, count field(s)), ...] into timings.json's
     # nested "steps" block (steps.<step>.<variant>.mean_s/sd_s). None = no timing line
     # (us). Each panel gets one line per entry, stacked, so every panel here needs the
     # same number of variants or the rows stop aligning.
-    # count field: None for a static label; "<field>" reads an int field from that
-    # variant's JSON entry and fills it into "{n}" in the label; "len:<field>" reads a
-    # list field's length instead. Pulls the actual number (e.g. class/frame count)
-    # from the data rather than hardcoding "all".
-    timing_variants: dict[str, list[tuple[str, str, str, str | None]] | None] = field(
+    # count field(s): None for a static label; a single spec fills "{n}"; a dict of
+    # placeholder -> spec fills each by name (a label can carry more than one count).
+    # A spec is "<field>" (read that field from the variant's own JSON entry),
+    # "len:<field>" (that field's list length), or either prefixed "scan:" to read from
+    # the scan-level "scan_dimensions" block instead (for a count that isn't specific
+    # to one variant, e.g. reconstruction always uses every acquired wavelength).
+    # Pulls the actual number from the data rather than hardcoding it.
+    timing_variants: dict[str, list[tuple[str, str, str, str | dict[str, str] | None]] | None] = field(
         default_factory=lambda: {
             "raw": [
-                ("data_loading", "hdf5", "HDF5", None),
-                ("data_loading", "ithera", "iThera", None),
+                ("data_loading", "hdf5", "HDF5 ({n}λ)", "scan:len:wavelengths_nm"),
+                ("data_loading", "ithera", "iThera ({n}λ)", "scan:len:wavelengths_nm"),
             ],
             "reconstruction": [
-                ("reconstruction", "backprojection", "BP", None),
-                ("reconstruction", "deepmb", "DeepMB", None),
+                ("reconstruction", "backprojection", "BP ({n}λ)", "scan:len:wavelengths_nm"),
+                ("reconstruction", "deepmb", "DeepMB ({n}λ)", "scan:len:wavelengths_nm"),
             ],
             "unmixed": [
-                ("unmixing", "partial_2wl_2chromo", "2λ/2chromo", None),
-                ("unmixing", "full_all_wl_all_chromo", "9λ/4chromo", None),
+                ("unmixing", "partial_2wl_2chromo", "LU ({n}λ/{c}chro)",
+                 {"n": "len:wavelengths_nm", "c": "len:chromophores"}),
+                ("unmixing", "full_all_wl_all_chromo", "LU ({n}λ/{c}chro)",
+                 {"n": "len:wavelengths_nm", "c": "len:chromophores"}),
             ],
             "us": None,
             "segmentation": [
@@ -323,17 +328,34 @@ def variant_mean_sd(timings: dict, step_key: str, variant_key: str) -> tuple[flo
 
 
 def resolve_variant_label(
-    timings: dict, step_key: str, variant_key: str, label_template: str, count_field: str | None
+    timings: dict, step_key: str, variant_key: str, label_template: str,
+    count_field: str | dict[str, str] | None,
 ) -> str:
-    """Fill "{n}" in *label_template* from the variant's own JSON data, if requested."""
+    """Fill placeholder(s) in *label_template* from real data, if requested.
+
+    *count_field* is either a single spec (fills "{n}") or a dict of placeholder name
+    -> spec (fills each by name), so a label can carry more than one count, e.g.
+    "LU ({n}λ/{c}chro)". Each spec reads from the variant's own JSON entry, or from
+    the scan-level ``scan_dimensions`` block with a "scan:" prefix (for a count that
+    isn't specific to one variant, e.g. reconstruction always uses every acquired
+    wavelength, so that count lives on the scan, not on the "backprojection"/"deepmb"
+    entries). "len:<field>" takes a list field's length instead of its raw value.
+    """
     if count_field is None:
         return label_template
+
     variant = timings["steps"][step_key][variant_key]
-    if count_field.startswith("len:"):
-        n = len(variant[count_field[4:]])
-    else:
-        n = variant[count_field]
-    return label_template.format(n=n)
+
+    def resolve_one(spec: str) -> object:
+        source = timings["scan_dimensions"] if spec.startswith("scan:") else variant
+        field = spec.removeprefix("scan:")
+        if field.startswith("len:"):
+            return len(source[field[4:]])
+        return source[field]
+
+    if isinstance(count_field, str):
+        return label_template.format(n=resolve_one(count_field))
+    return label_template.format(**{name: resolve_one(spec) for name, spec in count_field.items()})
 
 
 # ---------------------------------------------------------------------------
@@ -348,12 +370,21 @@ def build_figure(cfg: Config, panels: dict[str, np.ndarray], timings: dict) -> p
     plt.rcParams["ps.fonttype"] = 42
 
     n_cols = 3
+    # cfg.fig_width_in (the manuscript text width) is only a *reference* for sizing
+    # panels -- it is not forced as the rendered PDF's own width. LaTeX's
+    # \includegraphics[width=...] rescales the PDF to fit the page regardless of its
+    # native size, so all that matters here is getting the right proportions; forcing
+    # this file's canvas to the full text width just to then centre a smaller row in
+    # it produced dead margin instead of a smaller figure. panel_w_in is sized as if
+    # this were a full-width 3-panel row, then shrunk by panel_scale for the 2-line
+    # timing text's vertical room -- the canvas then shrinks to match, gaps unchanged.
     content_w_in = cfg.fig_width_in - cfg.left_margin_in - cfg.right_margin_in
     full_panel_w_in = (content_w_in - (n_cols - 1) * cfg.col_gap_in) / n_cols
-    panel_w_in = full_panel_w_in * cfg.panel_scale  # smaller panels, same col_gap for arrows
+    panel_w_in = full_panel_w_in * cfg.panel_scale
     panel_h_in = panel_w_in  # square panels
-    row_w_in = n_cols * panel_w_in + (n_cols - 1) * cfg.col_gap_in
-    row_left_in = cfg.left_margin_in + (content_w_in - row_w_in) / 2  # centre the shrunk row
+    actual_fig_width_in = (
+        cfg.left_margin_in + n_cols * panel_w_in + (n_cols - 1) * cfg.col_gap_in + cfg.right_margin_in
+    )
 
     legend_h_in = cfg.legend_h_in if cfg.show_segmentation_legend else 0.0
 
@@ -370,15 +401,15 @@ def build_figure(cfg: Config, panels: dict[str, np.ndarray], timings: dict) -> p
         + cfg.bottom_margin_in
     )
 
-    fig = plt.figure(figsize=(cfg.fig_width_in, fig_height_in))
+    fig = plt.figure(figsize=(actual_fig_width_in, fig_height_in))
 
     def frac_x(x_in: float) -> float:
-        return x_in / cfg.fig_width_in
+        return x_in / actual_fig_width_in
 
     def frac_y(y_in_from_top: float) -> float:
         return 1.0 - y_in_from_top / fig_height_in
 
-    col_left_in = [row_left_in + c * (panel_w_in + cfg.col_gap_in) for c in range(n_cols)]
+    col_left_in = [cfg.left_margin_in + c * (panel_w_in + cfg.col_gap_in) for c in range(n_cols)]
     col_center_in = [x + panel_w_in / 2 for x in col_left_in]
 
     row1_title_top_in = cfg.top_margin_in
@@ -408,7 +439,7 @@ def build_figure(cfg: Config, panels: dict[str, np.ndarray], timings: dict) -> p
                 [
                     frac_x(col_left_in[col_idx]),
                     frac_y(row_panel_top_in[row_idx] + panel_h_in),
-                    panel_w_in / cfg.fig_width_in,
+                    panel_w_in / actual_fig_width_in,
                     panel_h_in / fig_height_in,
                 ]
             )
@@ -483,7 +514,7 @@ def build_figure(cfg: Config, panels: dict[str, np.ndarray], timings: dict) -> p
             [
                 frac_x(col_left_in[seg_col]),
                 frac_y(legend_top_in + legend_h_in),
-                panel_w_in / cfg.fig_width_in,
+                panel_w_in / actual_fig_width_in,
                 legend_h_in / fig_height_in,
             ]
         )
