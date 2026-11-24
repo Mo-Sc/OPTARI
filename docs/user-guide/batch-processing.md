@@ -29,7 +29,7 @@ A batch preset is a small JSON file in `~/.optari/config/presets/batch` that **n
     "reconstruction": "backproject_ithera",
     "segmentation": "muscle_poly",
     "unmixing": "haemoglobin",
-    "roi": "clinical_ellipse_10x2mm_Muskel1"
+    "roi": "clinical_ellipse_10x2mm_Muscle1"
   },
   "source": null,
   "frame": "spectral_motion",

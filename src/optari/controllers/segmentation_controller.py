@@ -12,7 +12,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 from napari.layers import Labels
+from napari.utils.colormaps import DirectLabelColormap
 from qtpy.QtCore import Qt
+from qtpy.QtGui import QIcon
 
 from optari.config import settings
 from optari.controllers.base import TaskControllerBase
@@ -38,6 +40,7 @@ from optari.utils.viewer import selected_frame_idx
 from optari.widgets.dock_helpers import (
     add_checkable_item,
     checked_items,
+    color_swatch,
     populate_preset_combo,
     set_checked,
     show_status_error,
@@ -160,6 +163,24 @@ class SegmentParams:
             us_translate=tuple(us_layer.translate),
             current_frame_id=frame_id,
         )
+
+
+def _class_swatch(class_colors: dict[int, str], class_id: int) -> QIcon:
+    """The legend key of a class, empty for the transparent background."""
+    return color_swatch(class_colors[class_id]) if class_id in class_colors else QIcon()
+
+
+def label_colormap(class_colors: dict[int, str]) -> DirectLabelColormap | None:
+    """The mask layer's colours, so a class looks the same in the viewer and the legend.
+
+    The background and any label no model lists stay transparent. None, napari's own
+    colours, for a segmentation whose model is unknown.
+    """
+    if not class_colors:
+        return None
+    return DirectLabelColormap(
+        color_dict={0: "transparent", None: "transparent", **class_colors}
+    )
 
 
 class SegmentationController(TaskControllerBase):
@@ -347,22 +368,27 @@ class SegmentationController(TaskControllerBase):
 
         mask = _over_channels(restored["mask"], int(us_layer.data.shape[1]))
         class_names = restored["class_names"]
+        # An export stores names, the colours come from the model that made the mask
+        model = self._model_registry.get(restored["source_model_id"])
+        class_colors = model.class_colors if model is not None else {}
         self._seg_layer = self.viewer.add_labels(
             mask,
             name="Segmentation",
             scale=us_layer.scale,
             translate=us_layer.translate,
             opacity=0.5,
+            colormap=label_colormap(class_colors),
             metadata={
                 "type": "segmentation",
                 "frame_mode": restored["frame_mode"],
                 "frames": restored["frames"],
                 "class_names": class_names,
+                "class_colors": class_colors,
                 "source_model_id": restored["source_model_id"],
             },
             units=self.image_units,
         )
-        self._populate_roi_class_combo(mask, class_names)
+        self._populate_roi_class_combo(mask, class_names, class_colors)
 
     def on_model_changed(self) -> None:
         """Apply the model picked in the combo and repopulate the class list."""
@@ -386,7 +412,7 @@ class SegmentationController(TaskControllerBase):
         own default class.
         """
         seg_dock = self.optari_controller.segmentation_dock
-        default_class = self._active_model_config().default_class
+        model = self._active_model_config()
         seg_dock.segmentation_classes_list.clear()
 
         for class_id, class_name in self.active_class_items():
@@ -397,8 +423,9 @@ class SegmentationController(TaskControllerBase):
                 checked=(
                     class_id in selected_class_ids
                     if selected_class_ids is not None
-                    else default_class == class_name
+                    else model.default_class == class_name
                 ),
+                icon=_class_swatch(model.class_colors, class_id),
             )
 
     @property
@@ -627,6 +654,7 @@ class SegmentationController(TaskControllerBase):
     def publish(self, result, params: SegmentParams) -> str:
         """Add the finished segmentation as a labels layer. Runs on the main thread."""
         mask, class_names, blank_positions = result
+        class_colors = self._model_registry[params.model_id].class_colors
 
         if self._seg_layer is not None and self._seg_layer in self.viewer.layers:
             self.viewer.layers.remove(self._seg_layer)
@@ -636,11 +664,13 @@ class SegmentationController(TaskControllerBase):
             scale=params.us_scale,
             translate=params.us_translate,
             opacity=0.5,
+            colormap=label_colormap(class_colors),
             metadata={
                 "type": "segmentation",
                 "frame_mode": params.frame_mode,
                 "frames": params.output_frames,
                 "class_names": class_names,
+                "class_colors": class_colors,
                 "source_model_id": params.model_id,
                 "settings": {
                     "model_id": params.model_id,
@@ -654,7 +684,7 @@ class SegmentationController(TaskControllerBase):
         )
         # ROI outlines must stay visible above the half-transparent mask
         self.optari_controller.ensure_shapes_layer_on_top()
-        self._populate_roi_class_combo(mask, class_names)
+        self._populate_roi_class_combo(mask, class_names, class_colors)
         if not blank_positions:
             return f"{len(params.output_frames)} frame(s) segmented"
         blank_frames = [params.output_frames[i] for i in blank_positions]
@@ -668,12 +698,15 @@ class SegmentationController(TaskControllerBase):
             f"{len(blank_frames)} without image data left empty"
         )
 
-    def _populate_roi_class_combo(self, mask, class_names: dict) -> None:
+    def _populate_roi_class_combo(
+        self, mask, class_names: dict, class_colors: dict
+    ) -> None:
         """Offer only the classes the output mask actually contains."""
         seg_dock = self.optari_controller.segmentation_dock
         seg_dock.roi_class_id_combo.clear()
         for class_id in sorted(int(c) for c in np.unique(mask[:, 0])):
             seg_dock.roi_class_id_combo.addItem(
+                _class_swatch(class_colors, class_id),
                 f"{class_id}: {class_names.get(class_id, str(class_id))}",
                 userData=class_id,
             )

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from qtpy.QtCore import QRegularExpression, Qt
-from qtpy.QtGui import QRegularExpressionValidator
+from qtpy.QtGui import QColor, QIcon, QPixmap, QRegularExpressionValidator
 from qtpy.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -221,11 +221,25 @@ def create_number_edit(*, placeholder: str = "", signed: bool = True) -> QLineEd
 
 
 # helpers for lists of checkboxes (chromophores, wavelengths, segmentation classes)
+def color_swatch(color: str, size: int = 12) -> QIcon:
+    """A square icon filled with *color*, the legend key next to a class name."""
+    pixmap = QPixmap(size, size)
+    pixmap.fill(QColor(color))
+    return QIcon(pixmap)
+
+
 def add_checkable_item(
-    list_widget: QListWidget, text: str, data=None, *, checked: bool = False
+    list_widget: QListWidget,
+    text: str,
+    data=None,
+    *,
+    checked: bool = False,
+    icon: QIcon | None = None,
 ) -> None:
     """Append a checkbox entry, with *data* stored under ``Qt.UserRole``."""
     item = QListWidgetItem(text)
+    if icon is not None:
+        item.setIcon(icon)
     item.setData(Qt.UserRole, data)
     item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
     item.setCheckState(Qt.Checked if checked else Qt.Unchecked)

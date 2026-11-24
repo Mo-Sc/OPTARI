@@ -32,7 +32,7 @@ def test_geometry_record_and_json_round_trip():
             [-0.005, -0.002],
         ],
         kind="ellipse",
-        tissue_class="Muskel1",
+        tissue_class="Muscle 1",
     )
     record = geometry.to_record(
         roi_id=3, track_id=1, frame_id=7, fov_x_m=FOV[0], fov_y_m=FOV[1]
@@ -40,7 +40,7 @@ def test_geometry_record_and_json_round_trip():
     restored = RoiGeometry.from_record(record, *FOV)
 
     np.testing.assert_allclose(restored.verts_m, geometry.verts_m, atol=1e-9)
-    assert (restored.kind, restored.tissue_class) == ("ellipse", "Muskel1")
+    assert (restored.kind, restored.tissue_class) == ("ellipse", "Muscle 1")
     assert RoiGeometry.from_json(geometry.to_json()).to_dict() == geometry.to_dict()
 
 

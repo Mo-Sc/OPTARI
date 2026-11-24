@@ -93,7 +93,7 @@ The ROI Presets library is constantly synced with [`.json` files](../configurati
 
 ### Placement
 
-The **Placement** list offers `Static` and, for a preset saved with a location, that location (e.g. `Muskel1`). Selecting a preset preselects how it was saved, and you can switch it before placing.
+The **Placement** list offers `Static` and, for a preset saved with a location, that location (e.g. `Muscle 1`). Selecting a preset preselects how it was saved, and you can switch it before placing.
 
 `Static` places the ROI at the exact coordinates defined in the preset.
 

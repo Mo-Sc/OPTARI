@@ -58,7 +58,7 @@ def test_hdf5_export_round_trip(ithera_scan, tmp_path):
         track_id=0,
         frame_id=FRAME,
         kind="ellipse",
-        tissue_class="Muskel1",
+        tissue_class="Muscle 1",
         verts=np.array([[15.0, 15.0], [15.0, 25.0], [17.0, 25.0], [17.0, 15.0]]),
     )
     recon = next(iter(ithera_scan.get_scan_reconstructions().values()))
@@ -126,7 +126,7 @@ def test_hdf5_export_round_trip(ithera_scan, tmp_path):
     assert (restored.frame_id, restored.kind, restored.tissue_class) == (
         FRAME,
         "ellipse",
-        "Muskel1",
+        "Muscle 1",
     )
     assert (restored.roi_id, restored.track_id, restored.roi_group_uid) == (
         0,

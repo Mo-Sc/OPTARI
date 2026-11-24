@@ -3,7 +3,7 @@
   "steps": {
     "segmentation": "muscle_poly",
     "unmixing": "haemoglobin",
-    "roi": "clinical_ellipse_10x2mm_Muskel1"
+    "roi": "clinical_ellipse_10x2mm_Muscle1"
   },
   "source": "Recon: iThera",
   "frame": "spectral_motion",

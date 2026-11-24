@@ -62,6 +62,7 @@ class SegmentationModelConfig:
     input_height: int
     input_width: int
     class_names: dict[int, str]
+    class_colors: dict[int, str]  # "#RRGGBB" per class but the transparent background
     default_class: str
     adapter_class: str
     postprocessing_config: dict | None = None
@@ -84,10 +85,18 @@ def load_model_registry() -> dict[str, SegmentationModelConfig]:
                 f"Segmentation model '{model_id}': class ids must be below "
                 f"{np.iinfo(MASK_DTYPE).max + 1}"
             )
+        class_colors = {int(k): str(v) for k, v in item["class_colors"].items()}
+        # A class without a colour would be invisible in the mask and the legend
+        if uncolored := set(class_names) - {0} - set(class_colors):
+            raise ValueError(
+                f"Segmentation model '{model_id}': no class_colors for class(es) "
+                f"{sorted(uncolored)}"
+            )
         models[model_id] = SegmentationModelConfig(
             model_id=model_id,
             filename=str(item["filename"]),
             class_names=class_names,
+            class_colors=class_colors,
             input_height=int(item["input_height"]),
             input_width=int(item["input_width"]),
             default_class=str(item["default_class"]),

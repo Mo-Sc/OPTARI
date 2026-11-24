@@ -208,16 +208,16 @@ def test_segmentation_of_us_frame(segmentation, seg_model):
 
     assert seg.shape == (210, 210) and class_names == seg_model.class_names
     assert (
-        ids <= set(class_names) and by_name["Muskel1"] in ids and by_name["Haut"] in ids
+        ids <= set(class_names) and by_name["Muscle 1"] in ids and by_name["Skin"] in ids
     )
     # Anatomy: skin lies above the muscle in the image.
     rows = lambda class_id: np.nonzero(seg == class_id)[0].mean()
-    assert rows(by_name["Haut"]) < rows(by_name["Muskel1"])
+    assert rows(by_name["Skin"]) < rows(by_name["Muscle 1"])
 
 
 def test_auto_roi_anchors_to_segmented_muscle(segmentation, roi_presets):
-    preset = roi_presets.get("clinical_ellipse_10x2mm_Muskel1")
-    assert preset.placement == "auto" and preset.geometry.tissue_class == "Muskel1"
+    preset = roi_presets.get("clinical_ellipse_10x2mm_Muscle1")
+    assert preset.placement == "auto" and preset.geometry.tissue_class == "Muscle 1"
     muscle = segmentation.seg == 3
     seg_layer = Labels(
         segmentation.seg[np.newaxis, np.newaxis],

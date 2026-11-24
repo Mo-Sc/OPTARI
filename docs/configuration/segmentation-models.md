@@ -17,16 +17,26 @@ independent of the segmentation preset. See [Segmentation](../user-guide/segment
       "input_width": 224,
       "class_names": {
         "0": "background",
-        "1": "Haut",
-        "2": "Faszie1",
-        "3": "Muskel1",
-        "4": "Muskel2",
-        "5": "Membran",
-        "7": "Vorlaufstrecke",
-        "8": "SAT",
+        "1": "Skin",
+        "2": "Fascia",
+        "3": "Muscle 1",
+        "4": "Muscle 2",
+        "5": "Membrane",
+        "7": "Coupling",
+        "8": "Subcutaneous fat (SAT)",
         "9": "Gel"
       },
-      "default_class": "Muskel1",
+      "class_colors": {
+        "1": "#7A5230",
+        "2": "#F2F2F2",
+        "3": "#D55E00",
+        "4": "#CC79A7",
+        "5": "#009E73",
+        "7": "#999999",
+        "8": "#F0E442",
+        "9": "#56B4E9"
+      },
+      "default_class": "Muscle 1",
       "postprocessing_config": {
         "keep_largest_per_class": [1, 3, 7, 8],
         "combine_class_groups": [[2, 6]],
@@ -45,6 +55,7 @@ independent of the segmentation preset. See [Segmentation](../user-guide/segment
 | `filename` | ONNX weights filename, expected under `~/.optari/models/`. |
 | `input_height` / `input_width` | Expected input frame size for the model. |
 | `class_names` | Class-id → name map for the model's segmentation output (max class id is 255) |
+| `class_colors` | Class-id → `#RRGGBB` colour of the mask layer and of the legend in the Segmentation dock. Lists every class but the transparent background (0). |
 | `default_class` | Class selected by default in the Segmentation dock. |
 | `postprocessing_config` | Postprocessing steps for the mask. Integers refer to class IDs: keep only the largest connected component per class, merge specific class groups, and remove small objects below a pixel threshold. |
 | `url` |  Model download URL. If the weights file is missing locally, OPTARI tries to download it from here on first use. |

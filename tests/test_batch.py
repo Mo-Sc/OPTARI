@@ -54,7 +54,7 @@ def test_shipped_presets_resolve_against_the_dataset(tmp_path):
     assert plan.unmixing["SPECTRA"] == ["Hb", "HbO2"]
     assert plan.segmentation["model_id"] == "c_unet_gastrocnemius-transverse"
     assert (
-        plan.roi.geometry.tissue_class == "Muskel1" and plan.frame == "spectral_motion"
+        plan.roi.geometry.tissue_class == "Muscle 1" and plan.frame == "spectral_motion"
     )
     assert plan.measure == MeasureScope(
         all_layers=False,
@@ -111,7 +111,7 @@ def test_validate_plan_reports_every_problem(tmp_path):
         "steps": {
             "segmentation": "muscle_poly",
             "unmixing": "haemoglobin",
-            "roi": "clinical_ellipse_10x2mm_Muskel1",
+            "roi": "clinical_ellipse_10x2mm_Muscle1",
         }
     }
     plan = build_plan(root=empty_root, batch_preset=preset, output_dir=out)
