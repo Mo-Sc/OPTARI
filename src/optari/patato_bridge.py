@@ -121,7 +121,7 @@ def acquisition_start(pa_data: pat.PAData) -> datetime | None:
     # The frame times are wall-clock times in the date's zone. Without an offset they
     # cannot be written as UTC
     if scan_date.tzinfo is None:
-        logger.warning(
+        logger.info(
             "scan date %s has no time zone, frame times stay relative",
             scan_date,
         )

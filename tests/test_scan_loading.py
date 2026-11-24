@@ -1,11 +1,18 @@
 """Finding scans on disk, turning them into napari layers and picking the analysis frame."""
 
+import logging
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
 import h5py
 import numpy as np
 import pytest
+from napari.components import ViewerModel
 from patato.io.attribute_tags import HDF5Tags, IPASCTags
 
+from optari.controllers.base import TaskControllerBase
 from optari.io.discovery import (
+    discover_scans,
     discover_studies,
     scan_key,
     scan_sort_key,
@@ -15,13 +22,14 @@ from optari.patato_bridge import (
     build_napari_layers,
     display_data_from_patato_obj,
     fov_from_objects,
+    layer_contrast,
+    scale_from_patato_obj,
 )
 from optari.utils.motion import spectral_motion_scores
 from tests.conftest import HDF5_SCAN, ITHERA_SCAN, STUDY_DIR, needs_study
 
-pytestmark = needs_study
 
-
+@needs_study
 def test_discover_studies_finds_both_scans(tmp_path):
     # The test data folder holds other studies too, Study_19 is the one checked here.
     studies = discover_studies(STUDY_DIR.parent)
@@ -61,6 +69,7 @@ def test_discover_studies_finds_both_scans(tmp_path):
     assert scan_type(tmp_path / "empty.hdf5") is None
 
 
+@needs_study
 def test_build_layers_from_hdf5_scan(hdf5_scan, vendor_recon):
     layers, objects = build_napari_layers(hdf5_scan, str(HDF5_SCAN), None)
     (us, us_kw), (recon, recon_kw) = layers
@@ -105,6 +114,7 @@ def test_build_layers_from_hdf5_scan(hdf5_scan, vendor_recon):
     assert fov_from_objects(objects) == pytest.approx((0.04, 0.04), rel=1e-6)
 
 
+@needs_study
 def test_ithera_scan_builds_the_same_layer_structure(ithera_scan, hdf5_scan):
     def structure(layers):
         return [
@@ -123,6 +133,7 @@ def test_ithera_scan_builds_the_same_layer_structure(ithera_scan, hdf5_scan):
     assert ithera_scan.get_scan_name() == "DEMO_SCAN_2"
 
 
+@needs_study
 def test_motion_frame_selection(hdf5_scan, ithera_scan):
     rng = np.random.default_rng(0)
     us = rng.normal(size=(5, 3, 64, 64))
@@ -144,3 +155,58 @@ def test_motion_frame_selection(hdf5_scan, ithera_scan):
 
     assert lowest_motion_frame(hdf5_scan) == 15
     assert lowest_motion_frame(ithera_scan) == 24
+
+
+def test_ultrasound_fov_stored_as_start_end_arrays():
+    """PATATO HDF5 ultrasound stores its FOV as (start, end) arrays, which crashed
+    loading."""
+    us = SimpleNamespace(
+        fov=(np.array([-0.02, 0.02]), np.array([-0.02, 0.02])), shape_2d=(210, 210)
+    )
+    assert fov_from_objects({"US": us}) == pytest.approx((0.04, 0.04))
+    assert scale_from_patato_obj(us, (1, 9, 9)) == pytest.approx(
+        (1, 0.04 / 0.21, 0.04 / 0.21)
+    )
+
+
+def test_damaged_scan_files_are_warned_about_and_other_files_are_not(tmp_path, caplog):
+    with h5py.File(tmp_path / "Scan_1.hdf5", "w") as file:
+        file.create_dataset(HDF5Tags.RAW_DATA, data=[0])  # all discovery asks of a scan
+    valid = (tmp_path / "Scan_1.hdf5").read_bytes()
+    (tmp_path / "Scan_2.hdf5").write_bytes(valid[: len(valid) // 2])  # cut download
+    (tmp_path / "Scan_3.hdf5").write_text("not an HDF5 file")
+    for name in ("._Scan_1.hdf5", "notes.txt"):
+        (tmp_path / name).write_bytes(b"junk")
+    with h5py.File(tmp_path / "other.h5", "w") as file:
+        file.create_group("something")  # valid HDF5, but no scan
+    with caplog.at_level(logging.WARNING):
+        scans = discover_scans(tmp_path)
+    assert [path.name for path in scans] == ["Scan_1.hdf5"]
+    warnings = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
+    assert len(warnings) == 2
+    assert all(any(name in w for w in warnings) for name in ("Scan_2", "Scan_3"))
+
+
+def test_so2_layer_keeps_its_fixed_scale_when_unmixing_is_rerun():
+    """napari resets the contrast limits when a layer's data is replaced."""
+    controller = MagicMock()
+    controller.viewer = ViewerModel()
+    controller.image_units = ("dimensionless", "dimensionless", "mm", "mm")
+    image = SimpleNamespace(
+        fov=(0.04, 0.03), shape_2d=(16, 32), attributes={}, ax_1_labels=["so2"]
+    )
+    contrast = layer_contrast(HDF5Tags.SO2)
+    for scale in (1.0, 0.5):
+        data = np.full((3, 1, 16, 32), 0.4 * scale, dtype=np.float32)
+        TaskControllerBase._add_or_update_image_layer(
+            controller,
+            "sO2: x",
+            data,
+            {"settings": {}},
+            image,
+            "magma",
+            (0.0, 0.0),
+            contrast=contrast,
+        )
+        layer = controller.viewer.layers["sO2: x"]
+        assert tuple(layer.contrast_limits) == (0.0, 1.0) and not layer.auto_contrast

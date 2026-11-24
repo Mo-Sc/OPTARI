@@ -36,6 +36,7 @@ from optari.patato_bridge import (
     roi_records_from_scan_rois,
 )
 from optari.segmentation.segmenter import MASK_DTYPE
+from optari.utils.logging import grouped_notifications
 from optari.utils.misc import roi_color_for_index
 from optari.utils.motion import (
     frame_motion_scores,
@@ -201,15 +202,16 @@ class ScanController(TaskControllerBase):
 
     def set_scan_folder(self, folder: Path) -> None:
         """Discover scans in *folder* and select the first one."""
-        self.scans = discover_scans(folder)
+        with grouped_notifications(folder.name):
+            self.scans = discover_scans(folder)
 
-        self.optari_controller.scan_browser_dock.set_folder(folder)
-        self.optari_controller.scan_browser_dock.set_scans(list(self.scans.items()))
+            self.optari_controller.scan_browser_dock.set_folder(folder)
+            self.optari_controller.scan_browser_dock.set_scans(list(self.scans.items()))
 
-        if self.scans:
-            self.optari_controller.scan_browser_dock.scans_list.setCurrentRow(0)
-        else:
-            self.reset_scan_state()
+            if self.scans:
+                self.optari_controller.scan_browser_dock.scans_list.setCurrentRow(0)
+            else:
+                self.reset_scan_state()
 
     def load_scan(self, scan_path: Path, scan_info: ScanInfo) -> bool:
         """Open *scan_path* and build its layers. False if the scan could not be loaded.
@@ -221,20 +223,21 @@ class ScanController(TaskControllerBase):
         """
         logger.info("loading scan: %s", scan_path)
 
-        self.reset_scan_state(restore_startup_logo=False)
-        try:
-            layers = self._open_scan(scan_path, scan_info)
-        except Exception as exc:
-            logger.exception("could not open '%s': %s", scan_path.name, exc)
-            # Leaves no path behind for exports and dialogs to act on
-            self.close_current_scan()
-            load_startup_logo(self.viewer)
-            self.optari_controller.refresh_all()
-            return False
+        with grouped_notifications(scan_path.name):
+            self.reset_scan_state(restore_startup_logo=False)
+            try:
+                layers = self._open_scan(scan_path, scan_info)
+            except Exception as exc:
+                logger.exception("could not open '%s': %s", scan_path.name, exc)
+                # Leaves no path behind for exports and dialogs to act on
+                self.close_current_scan()
+                load_startup_logo(self.viewer)
+                self.optari_controller.refresh_all()
+                return False
 
-        self._add_layers(layers)
-        self._position_viewer()
-        return True
+            self._add_layers(layers)
+            self._position_viewer()
+            return True
 
     def _open_scan(self, scan_path: Path, scan_info: ScanInfo) -> list[tuple]:
         """Open the scan, build its image layers' data and resolve its FOV."""

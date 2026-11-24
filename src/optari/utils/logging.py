@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -25,11 +26,14 @@ FILE_FORMAT = "%(asctime)s %(levelname)s %(threadName)s %(name)s: %(message)s"
 class _NapariNotificationHandler(logging.Handler):
     """Show optari log records as napari notifications, with the traceback left to the
     log file.
+
+    Inside ``grouped_notifications`` the records are collected and shown as one.
     """
 
     def __init__(self, level: int | str, log_file: Path) -> None:
         super().__init__(level)
         self.log_file = log_file
+        self._groups: list[list[tuple[int, str]]] = []
 
     def emit(self, record: logging.LogRecord) -> None:
         # notifications create Qt widgets, which only the main thread may do
@@ -39,14 +43,77 @@ class _NapariNotificationHandler(logging.Handler):
             message = record.getMessage()
             if record.exc_info:
                 message += f"\nDetails in {self.log_file}"
-            if record.levelno >= logging.ERROR:
-                show_error(message)
-            elif record.levelno >= logging.WARNING:
-                show_warning(message)
+            if self._groups:
+                self._groups[-1].append((record.levelno, message))
             else:
-                show_info(message)
+                _show(record.levelno, message)
         except Exception:
             self.handleError(record)
+
+    def begin_group(self) -> None:
+        self._groups.append([])
+
+    def end_group(self, subject: str) -> None:
+        """Show what the innermost group collected as one notification. A group inside
+        another hands its records to it instead.
+        """
+        records = self._groups.pop()
+        if self._groups:
+            self._groups[-1].extend(records)
+        elif records:
+            _show(*_summary(subject, records))
+
+
+def _show(level: int, message: str) -> None:
+    if level >= logging.ERROR:
+        show_error(message)
+    elif level >= logging.WARNING:
+        show_warning(message)
+    else:
+        show_info(message)
+
+
+def _summary(subject: str, records: list[tuple[int, str]]) -> tuple[int, str]:
+    """One notification for *records*: its level, and a first line that says what
+    happened, then every distinct message with its count. napari shows only the first
+    line until the notification is double-clicked.
+    """
+    level = max(level for level, _ in records)
+    counts = Counter(message for _, message in records)
+    if len(records) == 1:
+        return level, records[0][1]
+    lines = [f"{m} (x{n})" if n > 1 else m for m, n in counts.items()]
+    if level >= logging.ERROR:
+        worst = next(m for lvl, m in records if lvl == level)
+        head = f"{subject}: {worst.splitlines()[0]}"
+    elif len(counts) == 1:
+        return level, f"{subject}: {lines[0]}"
+    else:
+        head = f"{subject}: {len(records)} notes (double-click to read them)"
+    return level, "\n".join([head, *lines])
+
+
+_notification_handler: _NapariNotificationHandler | None = None
+
+
+@contextmanager
+def grouped_notifications(subject: str):
+    """Show the notifications raised in the block as one, named after *subject*.
+
+    Loading a scan can log a dozen warnings. As separate popups they pile up faster
+    than napari dismisses them. Here they become one popup, with repeats counted.
+    Everything is still logged in full. Without the GUI logging (tests, scripts) the
+    block runs unchanged.
+    """
+    handler = _notification_handler
+    if handler is None:
+        yield
+        return
+    handler.begin_group()
+    try:
+        yield
+    finally:
+        handler.end_group(subject)
 
 
 def _log_napari_error(notification) -> None:
@@ -95,7 +162,9 @@ def configure_logging() -> Path:
     gui_level = os.getenv(
         "OPTARI_GUI_LOG_LEVEL", settings.general.GUI_LOG_LEVEL
     ).upper()
-    optari_logger.addHandler(_NapariNotificationHandler(gui_level, log_file))
+    global _notification_handler
+    _notification_handler = _NapariNotificationHandler(gui_level, log_file)
+    optari_logger.addHandler(_notification_handler)
 
     notification_manager.notification_ready.connect(_log_napari_error)
     return log_file

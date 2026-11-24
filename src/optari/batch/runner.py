@@ -43,7 +43,7 @@ from optari.patato_bridge import pa_layers
 from optari.roi.roi_table import SavedRoiTable
 from optari.roi.roi_table_io import write_roi_table_xlsx
 from optari.roi.roi_utils import NO_CLAMP
-from optari.utils.logging import run_log_file
+from optari.utils.logging import grouped_notifications, run_log_file
 from optari.utils.tasks import BackgroundStep, Outcome, run_background_task
 
 if TYPE_CHECKING:
@@ -128,6 +128,8 @@ class BatchRunner:
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         log_path = self.plan.output_dir / f"batch_{stamp}.log"
         self._resources.enter_context(run_log_file(log_path))
+        # One notification for the whole run, the report holds the details
+        self._resources.enter_context(grouped_notifications("Batch run"))
         logger.info(
             "batch run starting: %s scan(s), steps: %s",
             len(self.plan.jobs),
