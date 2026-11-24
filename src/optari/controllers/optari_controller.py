@@ -72,6 +72,8 @@ class OptariController:
         # (fov_x_m, fov_y_m) the scan's ROIs are stored in, resolved once at load so
         # removing a layer cannot change it
         self.scan_fov: tuple[float, float] | None = None
+        # (x_m, y_m) of that frame's centre in PATATO coordinates, set with scan_fov
+        self.scan_fov_centre: tuple[float, float] = (0.0, 0.0)
         self.clinical_metadata_edits: dict[str, str] | None = None
 
         self.shapes_layer: Shapes | None = None

@@ -23,21 +23,38 @@ logger = logging.getLogger(__name__)
 # ============ FOV-derived scales ============
 
 
-def _fov_m(obj) -> tuple[float, float] | None:
-    """``(fov_x_m, fov_y_m)`` a PATATO object records, or None if it records none.
+def _fov_bounds_m(obj) -> list[tuple[float, float]] | None:
+    """``[(x_start, x_end), (y_start, y_end)]`` a PATATO object records, or None if it
+    records none.
 
-    Each axis is stored either as an extent or as a ``(start, end)`` pair.
+    Each axis is stored either as an extent, centred on PATATO's origin, or as a
+    ``(start, end)`` pair, which is an array in a file and a list before it is saved.
     """
-    if obj.fov is None or None in obj.fov:
+    if obj.fov is None or any(axis is None for axis in obj.fov):
         return None
-    return tuple(
-        (
-            abs(float(axis[1]) - float(axis[0]))
-            if isinstance(axis, (tuple, list, np.ndarray))
-            else float(axis)
-        )
+    return [
+        (float(min(axis)), float(max(axis)))
+        if np.ndim(axis)
+        else (-float(axis) / 2, float(axis) / 2)
         for axis in obj.fov[:2]
-    )
+    ]
+
+
+def _fov_m(obj) -> tuple[float, float] | None:
+    """``(fov_x_m, fov_y_m)`` a PATATO object records, or None if it records none."""
+    bounds = _fov_bounds_m(obj)
+    return None if bounds is None else tuple(end - start for start, end in bounds)
+
+
+def fov_centre_m(obj) -> tuple[float, float]:
+    """``(x_m, y_m)`` of the FOV's centre in PATATO coordinates, y pointing up.
+
+    The origin for an object that records no field of view.
+    """
+    bounds = _fov_bounds_m(obj)
+    if bounds is None:
+        return (0.0, 0.0)
+    return tuple((start + end) / 2 for start, end in bounds)
 
 
 def scale_from_patato_obj(obj, fallback: tuple) -> tuple:
@@ -493,12 +510,12 @@ def build_napari_layers(
 # ============ FOV helpers ============
 
 
-def fov_from_objects(patato_objects: dict) -> tuple[float, float] | None:
-    """The scan's ``(fov_x_m, fov_y_m)``, the frame ROIs are stored in.
+def _frame_object(patato_objects: dict):
+    """The object whose field of view is the scan's frame, or None.
 
-    The ultrasound's, which every vendor reconstruction matches (checked in
+    The ultrasound, which every vendor reconstruction matches (checked in
     ``build_napari_layers``). A scan without ultrasound (IPASC) falls back to the
-    first object with a usable FOV. ``None`` if no object records one.
+    first object with a usable FOV.
     """
     candidates = (
         [patato_objects["US"]] if "US" in patato_objects else patato_objects.values()
@@ -506,8 +523,22 @@ def fov_from_objects(patato_objects: dict) -> tuple[float, float] | None:
     for obj in candidates:
         fov = _fov_m(obj)
         if fov is not None and min(fov) > 0:
-            return fov
+            return obj
     return None
+
+
+def fov_from_objects(patato_objects: dict) -> tuple[float, float] | None:
+    """The scan's ``(fov_x_m, fov_y_m)``, the frame ROIs are stored in. ``None`` if no
+    object records one.
+    """
+    obj = _frame_object(patato_objects)
+    return None if obj is None else _fov_m(obj)
+
+
+def fov_centre_from_objects(patato_objects: dict) -> tuple[float, float]:
+    """The centre of the scan's frame in PATATO coordinates, see ``fov_centre_m``."""
+    obj = _frame_object(patato_objects)
+    return (0.0, 0.0) if obj is None else fov_centre_m(obj)
 
 
 # ============ Segmentation I/O ============

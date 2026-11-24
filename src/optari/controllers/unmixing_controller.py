@@ -269,7 +269,16 @@ def _block_average(recon, factor: int):
         ReconAttributeTags.Z_NUMBER_OF_PIXELS,
     )
     for fov_tag, n_tag, axis in zip(fov_tags, n_pixel_tags, (-1, -2, -3)):
-        attributes[fov_tag] *= cropped.shape[axis] / data.shape[axis]
+        kept = cropped.shape[axis] / data.shape[axis]
+        if np.ndim(attributes[fov_tag]):  # (start, end), off-centre
+            start, end = min(attributes[fov_tag]), max(attributes[fov_tag])
+            extent = (end - start) * kept
+            # cut at the start for z, at the end for x and y, like the data above
+            attributes[fov_tag] = (
+                [end - extent, end] if axis == -3 else [start, start + extent]
+            )
+        else:
+            attributes[fov_tag] *= kept
         attributes[n_tag] = coarse.shape[axis]
     return pat.Reconstruction(
         coarse,

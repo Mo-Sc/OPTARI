@@ -31,6 +31,7 @@ from optari.io.export_pipeline import (
 )
 from optari.patato_bridge import (
     build_napari_layers,
+    fov_centre_from_objects,
     fov_from_objects,
     roi_records_from_scan_rois,
 )
@@ -250,6 +251,7 @@ class ScanController(TaskControllerBase):
             controller.pa_data, str(scan_path), scan_info.internal_name
         )
         controller.scan_fov = fov_from_objects(controller.patato_objects)
+        controller.scan_fov_centre = fov_centre_from_objects(controller.patato_objects)
         if controller.scan_fov is None and layers:
             # Objects without FOV metadata are drawn at the fallback scale, so the first
             # image's extent (the ultrasound's, when there is one) is the frame ROIs

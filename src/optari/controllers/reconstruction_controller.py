@@ -26,6 +26,7 @@ from optari.patato_bridge import (
     acquisition_start,
     display_data_from_patato_obj,
     expand_to_acquisition_frames,
+    fov_centre_m,
     fov_from_objects,
     layer_colormap,
     layer_translate,
@@ -461,8 +462,9 @@ class ReconstructionController(TaskControllerBase):
         controller = self.optari_controller
         # Absolute placement: a recon comes from the raw time series, so it must not
         # inherit (and re-apply) the offset of whichever layer is currently active.
-        # PATATO's grid is centred on the probe, like the scan's FOV, so a recon FOV of
-        # another size sits centred in it. The preset offset shifts it from there.
+        # A recon sits in the scan's frame by the distance between their centres, zero
+        # unless one of them has an off-centre (start, end) FOV. The preset offset
+        # shifts it from there. The first recon of a scan without a frame becomes it.
         scale = scale_from_patato_obj(
             reconstruction, settings.general.PA_FALLBACK_SCALE
         )
@@ -471,9 +473,16 @@ class ReconstructionController(TaskControllerBase):
         scan_mm = (
             recon_mm if scan_fov is None else (scan_fov[1] * 1000, scan_fov[0] * 1000)
         )
+        centre = fov_centre_m(reconstruction)
+        frame_centre = centre if scan_fov is None else controller.scan_fov_centre
+        # z points up in PATATO and down in the viewer
         edge_mm = (
-            (scan_mm[0] - recon_mm[0]) / 2 + params.offset_z_mm,
-            (scan_mm[1] - recon_mm[1]) / 2 + params.offset_x_mm,
+            (scan_mm[0] - recon_mm[0]) / 2
+            + (frame_centre[1] - centre[1]) * 1000
+            + params.offset_z_mm,
+            (scan_mm[1] - recon_mm[1]) / 2
+            + (centre[0] - frame_centre[0]) * 1000
+            + params.offset_x_mm,
         )
         self._add_or_update_image_layer(
             layer_name,
@@ -488,6 +497,7 @@ class ReconstructionController(TaskControllerBase):
         # A raw time series scan (IPASC) has no FOV until its first reconstruction
         if controller.scan_fov is None:
             controller.scan_fov = fov_from_objects(controller.patato_objects)
+            controller.scan_fov_centre = frame_centre
         self.optari_controller.ensure_shapes_layer_on_top()
 
         logger.info("reconstruction complete: %s", layer_name)
