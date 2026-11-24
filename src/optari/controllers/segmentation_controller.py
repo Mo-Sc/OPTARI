@@ -45,6 +45,7 @@ from optari.widgets.dock_helpers import (
     set_checked,
     show_status_error,
 )
+from optari.widgets.segmentation_dock import IDLE_STATUS
 
 if TYPE_CHECKING:
     from optari.controllers.optari_controller import OptariController
@@ -275,9 +276,10 @@ class SegmentationController(TaskControllerBase):
         self._seg_layer = None
 
     def clear_scan_state(self) -> None:
-        """Forget the scan's segmentation layer. The model session stays loaded, so the
-        next scan (or batch job) does not rebuild it."""
+        """Forget the scan's segmentation layer and its result message. The model session
+        stays loaded, so the next scan (or batch job) does not rebuild it."""
         self._seg_layer = None
+        self.optari_controller.segmentation_dock.status_label.setText(IDLE_STATUS)
 
     def refresh_ui(self) -> None:
         """Refresh controls that require scan or segmentation output."""

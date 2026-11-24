@@ -110,6 +110,7 @@ class ScanController(TaskControllerBase):
         """Clear current scan state and remove all viewer layers."""
         self.close_current_scan()
         self.optari_controller.segmentation_ctrl.clear_scan_state()
+        self.optari_controller.unmixing_ctrl.clear_scan_state()
         self.optari_controller.active_image_layer = None
         self.optari_controller.active_us_layer = None
         self.optari_controller.shapes_layer = None

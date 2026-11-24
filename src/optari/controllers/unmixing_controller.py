@@ -38,6 +38,7 @@ from optari.widgets.dock_helpers import (
     populate_preset_combo,
     set_checked,
 )
+from optari.widgets.unmixing_dock import IDLE_STATUS
 
 if TYPE_CHECKING:
     from optari.controllers.optari_controller import OptariController
@@ -369,6 +370,10 @@ class UnmixingController(TaskControllerBase):
     """Run spectral unmixing and add as layers."""
 
     preset_fallback_name = "unmixing_preset"
+
+    def clear_scan_state(self) -> None:
+        """Drop the result message of the scan that was closed."""
+        self.optari_controller.unmixing_dock.status_label.setText(IDLE_STATUS)
 
     def __init__(self, parent_controller: OptariController):
         """Initialize the unmixing preset store."""

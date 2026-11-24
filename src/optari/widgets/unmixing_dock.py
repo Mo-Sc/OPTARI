@@ -24,6 +24,9 @@ from .dock_helpers import (
     create_right_dock_shell,
 )
 
+# What the status line says when no result is on display
+IDLE_STATUS = "Select wavelengths and chromophores."
+
 
 @dataclass
 class UnmixingDock:
@@ -146,7 +149,7 @@ def create_unmixing_dock() -> UnmixingDock:
         "Requires an active PA reconstruction layer, and at least one wavelength and "
         "chromophore selected"
     )
-    status_label = QLabel("Select wavelengths and chromophores.")
+    status_label = QLabel(IDLE_STATUS)
     status_label.setWordWrap(True)
     action_layout.addWidget(frame_scope_row)
     action_layout.addWidget(run_button)

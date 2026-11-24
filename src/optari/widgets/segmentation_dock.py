@@ -22,6 +22,9 @@ from .dock_helpers import (
     create_right_dock_shell,
 )
 
+# What the status line says when no result is on display
+IDLE_STATUS = "Select a model and run segmentation."
+
 
 @dataclass
 class SegmentationDock:
@@ -113,7 +116,7 @@ def create_segmentation_dock() -> SegmentationDock:
     frame_scope_row, current_frames_radio, all_frames_radio = (
         create_frame_scope_controls()
     )
-    status_label = QLabel("Select a model and run segmentation.")
+    status_label = QLabel(IDLE_STATUS)
     status_label.setWordWrap(True)
 
     seg_layout.addWidget(QLabel("Preset"))
