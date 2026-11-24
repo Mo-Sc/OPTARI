@@ -4,13 +4,17 @@
 
 The **Scan Browser** dock lists available scans in the selected folder.
 
-1. Open Study: Select the study **folder** that contains the scans. OPTARI discovers both iThera-native (`Scan_` folders containing `.msot` files) and compatible HDF5 files (`.hdf5`) in it.
+1. Open Study: Select the study **folder** that contains the scans. OPTARI discovers both iThera-native (`Scan_` folders containing `.msot` files) and compatible HDF5 files (`.hdf5`) in it. iThera Frontier databases are opened the same way, see [below](#ithera-frontier-databases).
 2. Click a scan in the list to load it. If both an iThera and an HDF5 version of the same scan exist, OPTARI
    prefers the HDF5 one.
 3. Switch scans: The viewer, ROIs, and analysis docks update to the newly selected scan.
 4. Mark scans: The checkboxes next to the scans can be used for bookkeeping and are remembered for each study folder on a computer.
 
 ![Scan Browser](../assets/screenshots/ss_scanbrowser.png)
+
+### iThera Frontier databases
+
+Frontier devices store their captures in a database instead of one folder per scan. Click **Open Study**, select the database folder and choose a patient. OPTARI converts the patient's captures to HDF5 and opens them as a study. It asks where to keep the converted scans. Opening the same patient again with the same folder only converts captures that are new. Scans that were already converted are kept, including everything saved into them. To analyse Frontier scans in [Batch Mode](batch-processing.md), select the folder with the converted scans.
 
 ## The Image Viewer
 

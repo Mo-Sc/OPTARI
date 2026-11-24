@@ -6,6 +6,7 @@ import copy
 import logging
 from collections.abc import Callable
 from functools import partial
+from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,16 +15,17 @@ import patato as pat
 from napari.utils.notifications import show_info, show_warning
 from patato.io.ithera.read_ithera import iTheraMSOT
 from qtpy.QtCore import QSettings
-from qtpy.QtWidgets import QFileDialog
+from qtpy.QtWidgets import QFileDialog, QInputDialog
 
 from optari.config import settings
 from optari.controllers.base import TaskControllerBase
-from optari.io.discovery import ScanInfo, discover_scans
+from optari.io.discovery import ScanInfo, discover_scans, is_frontier_database
 from optari.io.export_pipeline import (
     ScanExport,
     can_save_into_scan,
     export_scan_to_hdf5,
     export_scan_to_ipasc,
+    import_frontier_patient,
     ipasc_export_report,
     save_scan_into_source,
 )
@@ -132,7 +134,61 @@ class ScanController(TaskControllerBase):
         if folder:
             # The parent folder, for quickly accessing next study folders
             store.setValue("last_study_parent", str(Path(folder).parent))
-            self.set_scan_folder(Path(folder))
+            if is_frontier_database(Path(folder)):
+                self.open_frontier_database(Path(folder))
+            else:
+                self.set_scan_folder(Path(folder))
+
+    def open_frontier_database(self, db_path: Path) -> None:
+        """Prompt for a patient, convert its captures and open them as a study."""
+        if not find_spec("custom_python_libraries"):
+            show_warning("Opening a Frontier database needs the Frontier libraries.")
+            return
+        # only needed on machines with the Frontier libraries
+        from patato.io.ithera_frontier import frontier_captures, frontier_patients
+
+        patient, accepted = QInputDialog.getItem(
+            None,
+            "Open Frontier database",
+            "Patient",
+            [str(p) for p in frontier_patients(db_path)],
+            editable=False,
+        )
+        if not accepted:
+            return
+        captures = frontier_captures(db_path, int(patient))
+        if not captures:
+            show_warning(f"Patient {patient} has no captures.")
+            return
+        store = QSettings("OPTARI", "OPTARI")
+        # Starts at the last location, where captures converted earlier are found again
+        parent = QFileDialog.getExistingDirectory(
+            None,
+            "Select where to keep converted Frontier scans",
+            store.value("frontier_study_parent", str(Path.cwd())),
+        )
+        if not parent:
+            return
+        store.setValue("frontier_study_parent", parent)
+
+        def opened(folder: Path) -> None:
+            self.set_scan_folder(folder)
+            show_warning(
+                "Frontier support is experimental: image orientation and laser energy "
+                "correction are not verified."
+            )
+
+        destination = Path(parent) / db_path.name / f"Patient_{patient}"
+        start_task(
+            self.optari_controller,
+            BackgroundStep(
+                partial(import_frontier_patient, captures, destination),
+                total=0,
+                desc=f"Opening Frontier patient {patient}",
+            ),
+            on_result=opened,
+            on_error=show_warning,
+        )
 
     def on_scan_selected(self, row: int) -> None:
         """Load the scan at *row* of the list, ignoring an out-of-range row."""

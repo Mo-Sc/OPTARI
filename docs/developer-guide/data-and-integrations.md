@@ -7,10 +7,14 @@ OPTARI does not implement its own file I/O. Everything goes through a custom [PA
 | Source | Detected by | Reader |
 | --- | --- | --- |
 | iThera MSOT Acuity | a `*.msot` file inside the scan folder | `patato.iTheraMSOT` |
-| iThera MSOT Frontier | TODO | TODO |
+| iThera Frontier | a marker file in the database folder (`FRONTIER_MARKER`) | `patato.io.ithera_frontier.iTheraFrontier` |
 | PATATO HDF5 | a `raw_data` dataset | `patato.io.hdf.hdf5_interface.HDF5Reader` |
 | IPASC HDF5 | a `binary_time_series_data` dataset and a `meta_data` group | `patato.io.ipasc.read_ipasc.IPASCInterface` |
 
+
+A Frontier scan is an entry in a database and has no path of its own. `import_frontier_patient` (`src/optari/io/export_pipeline.py`)
+therefore converts a patient's captures to OPTARI HDF5 files, named after the capture's GUID, and the rest of OPTARI only sees
+those.
 
 An IPASC file contains raw time series only, so it opens with no layers in the viewer until you run a
 reconstruction.

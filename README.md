@@ -8,8 +8,7 @@
 OPTARI is an open-source, GUI-based desktop application for analyzing clinical photoacoustic/optoacoustic (OA) and ultrasound
 (US) studies. It is built on [napari](https://napari.org) for visualization and [PATATO](https://github.com/BohndiekLab/patato)
 for data I/O and processing. It runs on Windows, macOS, and Linux, and is intended for direct use in
-clinical studies without scripting. Scans are read from iThera `.msot`, PATATO HDF5, and
-[IPASC](https://www.ipasc.science) HDF5 files.
+clinical studies without scripting. Scans are read from iThera `.msot`, iThera Frontier, PATATO HDF5, and [IPASC](https://www.ipasc.science) HDF5 files.
 
 
 **Full documentation, including instructions, sample workflows, and API references: [mo-sc.github.io/OPTARI](https://mo-sc.github.io/OPTARI/)**.
@@ -25,7 +24,7 @@ clinical studies without scripting. Scans are read from iThera `.msot`, PATATO H
 - Extract ROI intensities, plot ROI intensities over time and wavelength.
 - AI-based tissue segmentation with automatic ROI placement.
 - Reconstruction and spectral unmixing using PATATO and DeepMB, directly from the GUI.
-- Load iThera `.msot`, PATATO HDF5, and IPASC HDF5 scans.
+- Load iThera `.msot`, iThera Frontier, PATATO HDF5, and IPASC HDF5 scans.
 - Export to CSV/XLSX, open HDF5, IPASC raw data, or PNG/TIFF.
 
 

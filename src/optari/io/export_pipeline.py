@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from collections.abc import Generator
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +32,8 @@ from optari.roi.roi_records import RoiRecord
 from optari.utils.files import atomic_destination
 
 logger = logging.getLogger(__name__)
+
+GUID_PATTERN = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
 @dataclass(frozen=True)
@@ -157,6 +160,40 @@ def _hdf5_destination(destination: Path) -> Path:
         destination = destination.with_suffix(".hdf5")
     if destination.exists():
         raise FileExistsError(f"Not exported, {destination.name} already exists")
+    return destination
+
+
+def import_frontier_patient(
+    captures: dict, destination: Path
+) -> Generator[None, None, Path]:
+    """Convert a patient's captures from an iThera Frontier database, by GUID, to HDF5
+    scans in the study folder *destination*. A background step.
+
+    Captures converted earlier are kept, with whatever was saved into them since.
+    """
+    # only needed on machines with the Frontier libraries
+    from patato.io.ithera_frontier import iTheraFrontier
+
+    # Patient numbers repeat between databases, capture GUIDs do not.
+    converted = {
+        guid[0]
+        for path in destination.glob("Scan_*.hdf5")
+        if (guid := GUID_PATTERN.search(path.stem))
+    }
+    if converted - captures.keys():
+        raise ValueError(
+            f"{destination} holds captures this patient does not have, maybe from "
+            "another database. Move it away to import this patient."
+        )
+    destination.mkdir(parents=True, exist_ok=True)
+    for i, (guid, capture) in enumerate(captures.items(), start=1):
+        if any(destination.glob(f"Scan_*_{guid}.hdf5")):
+            continue
+        with atomic_destination(destination / f"Scan_{i}_{guid}.hdf5") as temporary:
+            iTheraFrontier(capture).save_to_hdf5(str(temporary))
+            _write_file_origin(temporary)
+        logger.info("converted Frontier capture %s", guid)
+        yield
     return destination
 
 

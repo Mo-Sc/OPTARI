@@ -87,6 +87,10 @@ def run_background_task(
     """
 
     worker = create_worker(_guarded(step.func), _ignore_errors=True)
+    # napari 0.9.1's own handler for `errored` does not accept the exception it is sent
+    # and raises a TypeError on every failed step. `finished` ends the task for napari.
+    # TODO: raise napari issue
+    worker.errored.disconnect()
     # Setting up the progress bar processes pending events, among them the `finished`
     # of a task whose result started this one. That task must already find this one
     # registered, or it opens the gate in between.
