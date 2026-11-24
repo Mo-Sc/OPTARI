@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import logging
 import os
+from functools import partial
 from typing import TYPE_CHECKING
 
 from qtpy.QtCore import QUrl
@@ -146,7 +147,13 @@ class MenuManager:
             ("file_menu", HIDDEN_FILE_ENTRIES),
             ("view_menu", HIDDEN_VIEW_ENTRIES),
         ):
-            MenuManager._hide_entries(getattr(window, attribute), hidden_ids)
+            menu = getattr(window, attribute)
+            MenuManager._hide_entries(menu, hidden_ids)
+            # napari shows every entry its context allows each time a menu opens, so
+            # hide them again after that (connected later, it runs later)
+            menu.aboutToShow.connect(
+                partial(MenuManager._hide_entries, menu, hidden_ids)
+            )
 
     @staticmethod
     def _hide_entries(menu, hidden_ids: tuple[str, ...]) -> None:
