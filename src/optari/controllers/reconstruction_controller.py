@@ -29,6 +29,7 @@ from optari.patato_bridge import (
     fov_centre_m,
     fov_from_objects,
     layer_colormap,
+    layer_contrast,
     layer_translate,
     pa_layer_metadata,
     scale_from_patato_obj,
@@ -494,6 +495,7 @@ class ReconstructionController(TaskControllerBase):
             reconstruction,
             colormap=layer_colormap(HDF5Tags.RECONSTRUCTION),
             translate_yx=layer_translate(scale, 2, edge_mm),
+            contrast=layer_contrast(HDF5Tags.RECONSTRUCTION),
         )
         controller.patato_objects[layer_name] = reconstruction
         controller.derived_patato_objects[layer_name] = reconstruction

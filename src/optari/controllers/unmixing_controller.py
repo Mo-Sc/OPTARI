@@ -26,6 +26,7 @@ from optari.patato_bridge import (
     expand_to_acquisition_frames,
     is_reconstruction,
     layer_colormap,
+    layer_contrast,
     pa_layer_metadata,
 )
 from optari.utils.presets import PresetStore
@@ -599,7 +600,7 @@ class UnmixingController(TaskControllerBase):
         prefix,
         channel_labels,
         pa_kind,
-        colormap,
+        group,
         parameter=None,
     ) -> str:
         """Add one unmixing output as a layer and register it for export."""
@@ -635,8 +636,9 @@ class UnmixingController(TaskControllerBase):
             ),
             metadata=metadata,
             patato_obj=image,
-            colormap=colormap,
+            colormap=layer_colormap(group),
             translate_yx=params.translate_yx,
+            contrast=layer_contrast(group),
         )
         self.optari_controller.derived_patato_objects[name] = image
         return name
@@ -653,7 +655,7 @@ class UnmixingController(TaskControllerBase):
                 # Channel labels are used by downstream spectrum displays.
                 channel_labels=list(map(str, unmixed.ax_1_labels)),
                 pa_kind="unmixed",
-                colormap=layer_colormap(HDF5Tags.UNMIXED),
+                group=HDF5Tags.UNMIXED,
             )
         ]
         if thb is not None:
@@ -664,7 +666,7 @@ class UnmixingController(TaskControllerBase):
                     prefix="THb",
                     channel_labels=["thb"],
                     pa_kind="unmixed_param",
-                    colormap=layer_colormap(HDF5Tags.THB),
+                    group=HDF5Tags.THB,
                     parameter="thb",
                 )
             )
@@ -676,7 +678,7 @@ class UnmixingController(TaskControllerBase):
                     prefix="sO2",
                     channel_labels=["so2"],
                     pa_kind="unmixed_param",
-                    colormap=layer_colormap(HDF5Tags.SO2),
+                    group=HDF5Tags.SO2,
                     parameter="so2",
                 )
             )

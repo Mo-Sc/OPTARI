@@ -243,6 +243,20 @@ def layer_colormap(group: str) -> str:
     return settings.general.LAYER_COLOR_MAPS.get(group, DEFAULT_COLORMAPS[group])
 
 
+# sO2 scale is fixed.
+FIXED_CONTRAST_LIMITS = {HDF5Tags.SO2: (0.0, 1.0)}
+
+
+def layer_contrast(group: str) -> dict:
+    """napari contrast arguments for an HDF5 image *group*: its fixed range where the
+    quantity has one, otherwise limits that follow the data.
+    """
+    if group not in FIXED_CONTRAST_LIMITS:
+        return {"auto_contrast": True}
+    limits = FIXED_CONTRAST_LIMITS[group]
+    return {"contrast_limits": limits, "auto_contrast": False}
+
+
 # What napari knows about a derived image but the PATATO data does not, stored with
 # the image so an exported scan reopens as it was: the layer's napari translate (y, x in
 # mm, pixel 0's centre, including e.g. DeepMB's offset), its session name, which
@@ -454,7 +468,7 @@ def build_napari_layers(
                 **_placement(recon, recon_img.ndim),
                 "opacity": 1.0,
                 "blending": "multiplicative",
-                "auto_contrast": True,
+                **layer_contrast(HDF5Tags.RECONSTRUCTION),
                 "metadata": pa_layer_metadata(
                     pa_kind="recon",
                     channel_labels=wavelengths,
@@ -507,7 +521,7 @@ def build_napari_layers(
                     **_placement(image, data.ndim),
                     "opacity": 1.0,
                     "blending": "multiplicative",
-                    "auto_contrast": True,
+                    **layer_contrast(group_name),
                     "metadata": metadata,
                 },
             )

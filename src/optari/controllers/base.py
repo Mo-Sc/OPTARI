@@ -227,11 +227,14 @@ class TaskControllerBase:
         patato_obj,
         colormap: str,
         translate_yx: tuple[float, float],
+        *,
+        contrast: dict,
     ) -> None:
         """Create or update a PATATO-derived napari image layer.
 
         `translate_yx` is the layer's napari translate on the image axes (mm):
-        where pixel 0's centre sits in the viewer.
+        where pixel 0's centre sits in the viewer. `contrast` is the napari contrast
+        arguments, see ``layer_contrast``.
         """
 
         scale = scale_from_patato_obj(
@@ -254,6 +257,8 @@ class TaskControllerBase:
             layer.metadata = metadata
             layer.colormap = colormap
             layer.units = self.image_units
+            for key, value in contrast.items():
+                setattr(layer, key, value)
         else:
             # layer does not exist, create a new one
             image_kwargs = {
@@ -265,8 +270,8 @@ class TaskControllerBase:
                 "opacity": 1.0,
                 # blending always multiplicative for better overlay
                 "blending": "multiplicative",
-                "auto_contrast": True,
                 "units": self.image_units,
+                **contrast,
             }
             layer = self.viewer.add_image(data, **image_kwargs)
 
