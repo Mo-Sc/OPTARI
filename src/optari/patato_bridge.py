@@ -29,15 +29,23 @@ def _fov_bounds_m(obj) -> list[tuple[float, float]] | None:
 
     Each axis is stored either as an extent, centred on PATATO's origin, or as a
     ``(start, end)`` pair, which is an array in a file and a list before it is saved.
+    A missing or NaN value means the object records no FOV, any other shape of an axis
+    is an error rather than a guess.
     """
-    if obj.fov is None or any(axis is None for axis in obj.fov):
+    if obj.fov is None:
         return None
-    return [
-        (float(min(axis)), float(max(axis)))
-        if np.ndim(axis)
-        else (-float(axis) / 2, float(axis) / 2)
-        for axis in obj.fov[:2]
-    ]
+    bounds = []
+    for axis in obj.fov[:2]:
+        values = np.asarray(np.nan if axis is None else axis, dtype=float).ravel()
+        if not np.isfinite(values).all():
+            return None
+        if len(values) == 1:
+            bounds.append((-float(values[0]) / 2, float(values[0]) / 2))
+        elif len(values) == 2:
+            bounds.append((float(values.min()), float(values.max())))
+        else:
+            raise ValueError(f"cannot read a field of view of {axis!r}")
+    return bounds
 
 
 def _fov_m(obj) -> tuple[float, float] | None:
