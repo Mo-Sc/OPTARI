@@ -223,8 +223,8 @@ class ScanController(TaskControllerBase):
         self.reset_scan_state(restore_startup_logo=False)
         try:
             layers = self._open_scan(scan_path, scan_info)
-        except Exception:
-            logger.exception("failed to load scan '%s'", scan_path)
+        except Exception as exc:
+            logger.exception("could not open '%s': %s", scan_path.name, exc)
             # Leaves no path behind for exports and dialogs to act on
             self.close_current_scan()
             load_startup_logo(self.viewer)

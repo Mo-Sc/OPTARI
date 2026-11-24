@@ -58,7 +58,8 @@ def scan_type(path: Path) -> str | None:
     """
     if path.is_dir():
         return "ithera" if any(path.glob("*.msot")) else None
-    if path.suffix.lower() not in HDF5_SUFFIXES:
+    # "._" e.g. macOS companions of the real file
+    if path.suffix.lower() not in HDF5_SUFFIXES or path.name.startswith("."):
         return None
     try:
         with h5py.File(path, "r") as file:
@@ -67,7 +68,12 @@ def scan_type(path: Path) -> str | None:
             if HDF5Tags.RAW_DATA in file:
                 return "hdf5"
     except OSError:
-        logger.debug("could not open '%s' as HDF5", path, exc_info=True)
+        logger.warning(
+            "'%s' cannot be opened and is not listed. Check if the file is damaged, "
+            "incomplete or not an HDF5 file.",
+            path.name,
+            exc_info=True,
+        )
     return None
 
 
