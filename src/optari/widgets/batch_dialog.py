@@ -451,12 +451,22 @@ class BatchDialog(QDialog):
 
         self._set_problems([])
         self.run_button.setEnabled(False)
+        aborted = self._runner.aborted
         self.status_label.setText(
-            f"Finished. {report.summary()}. Results in {self._plan.output_dir}"
+            f"{'Aborted' if aborted else 'Finished'}. {report.summary()}. "
+            f"Results in {self._plan.output_dir}"
         )
 
         detail = f"{report.summary()}\n\nResults written to:\n{self._plan.output_dir}"
-        if failures:
+        if aborted:
+            QMessageBox.critical(
+                self,
+                "Batch aborted",
+                f"{detail}\n\nThe run stopped early: {aborted}\n\nScans that were "
+                "not processed are marked 'not run' in batch_report.xlsx. Details are "
+                "in the run log.",
+            )
+        elif failures:
             names = "\n".join(
                 f"  {e.study}/{e.scan} ({e.failed_step}): {e.message}"
                 for e in failures[:8]

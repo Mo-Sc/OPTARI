@@ -599,12 +599,15 @@ def roi_records_from_scan_rois(
             verts_m = np.asarray(roi.points, dtype=float)
         except (TypeError, ValueError) as exc:
             raise ValueError(f"stored ROI {key!r} has invalid geometry") from exc
-        geometry = RoiGeometry(
-            verts_m=verts_m,
-            kind=roi.shape_type,
-            source=roi.roi_class,
-            tissue_class=roi.position,
-        )
+        try:
+            geometry = RoiGeometry(
+                verts_m=verts_m,
+                kind=roi.shape_type,
+                source=roi.roi_class,
+                tissue_class=roi.position,
+            )
+        except ValueError as exc:
+            raise ValueError(f"stored ROI {key!r} has invalid geometry: {exc}") from exc
         frames = np.unique(roi.ax0_index)
         # A frame this scan does not have means the ROI was drawn on another
         # acquisition.

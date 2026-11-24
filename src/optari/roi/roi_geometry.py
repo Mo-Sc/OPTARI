@@ -37,8 +37,9 @@ from optari.roi.roi_records import RoiRecord, new_roi_group_uid
 
 logger = logging.getLogger(__name__)
 
-# The shapes napari's Shapes layer draws
-NAPARI_SHAPE_TYPES = ("rectangle", "ellipse", "line", "path", "polygon")
+# The shapes napari's Shapes layer draws, with the fewest vertices each can be
+# rasterized from
+MIN_VERTICES = {"line": 2, "path": 2, "polygon": 3, "ellipse": 4, "rectangle": 4}
 
 
 def patato_to_napari(pts_m: np.ndarray, fov_x_m: float, fov_y_m: float) -> np.ndarray:
@@ -96,12 +97,20 @@ class RoiGeometry:
         if self.verts_m.size == 0:
             raise ValueError("ROI geometry must contain vertices")
         self.kind = str(self.kind)
-        if self.kind not in NAPARI_SHAPE_TYPES:
+        if self.kind not in MIN_VERTICES:
             # PATATO reads 'Unknown' for a ROI saved without a SHAPE_TYPE
             logger.warning(
                 "ROI shape type %r is not supported, using polygon", self.kind
             )
             self.kind = "polygon"
+        # A degenerate or NaN shape would otherwise be measured as a few stray pixels
+        if not np.isfinite(self.verts_m).all():
+            raise ValueError("ROI geometry has a vertex that is not a finite number")
+        if len(self.verts_m) < MIN_VERTICES[self.kind]:
+            raise ValueError(
+                f"ROI {self.kind} has {len(self.verts_m)} vertices, it needs at least "
+                f"{MIN_VERTICES[self.kind]}"
+            )
         self.tissue_class = str(self.tissue_class or "undefined")
         self.source = str(self.source or OPTARI_SOURCE_TAG)
 

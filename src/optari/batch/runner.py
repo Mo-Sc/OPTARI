@@ -92,6 +92,8 @@ def _only_visible(viewer, keep):
 class BatchRunner:
     """Runs a plan against the live viewer, reporting progress as it goes."""
 
+    aborted: str | None = None
+
     def __init__(
         self,
         controller: OptariController,
@@ -159,8 +161,10 @@ class BatchRunner:
         except StopIteration:
             self._finish()
             return
-        except Exception:
+        except Exception as exc:
             logger.exception("batch run aborted")
+            self.aborted = f"{type(exc).__name__}: {exc}"
+            self.report.abort(self.plan.jobs, self.aborted)
             self._finish()
             return
 

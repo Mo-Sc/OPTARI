@@ -151,6 +151,15 @@ class BatchReport:
         """Mark *job* as failed, recording the reason and which step it failed on."""
         self._finish(job, "failed", message=message, failed_step=step)
 
+    def abort(self, jobs, reason: str) -> None:
+        """Mark every scan of *jobs* that did not finish as "not run" after a crash of
+        the whole run, so the output shows which scans have no result.
+        """
+        for job in jobs:
+            entry = self._entries.get(job.key)
+            if entry is None or entry.status == "running":
+                self._finish(job, "not run", message=f"run aborted: {reason}")
+
     def cancel(self, job) -> None:
         """Mark *job* as cancelled by the user."""
         self._finish(job, "cancelled")

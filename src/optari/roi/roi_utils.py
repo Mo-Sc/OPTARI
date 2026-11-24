@@ -160,7 +160,7 @@ def _roi_mask(
     ty: float = 0.0,
     tx: float = 0.0,
     image_shape,
-) -> np.ndarray | None:
+) -> np.ndarray:
     """Rasterize *roi* onto a layer with the given scale and world-space translate.
 
     ``roi.verts`` are world mm (the Shapes layer is untranslated). ``ty``/``tx`` is
@@ -168,22 +168,14 @@ def _roi_mask(
     same pixels the ROI visually overlaps, not shifted by the layer's own offset.
     """
     verts = np.ascontiguousarray(roi.verts, dtype=float) - (ty, tx)
-    try:
-        return _rasterize(
-            verts.tobytes(),
-            len(verts),
-            roi.kind,
-            float(sy),
-            float(sx),
-            tuple(image_shape),
-        )
-    except (IndexError, ValueError):
-        logger.warning(
-            "skipping invalid ROI geometry for ROI %s",
-            roi.roi_id,
-            exc_info=True,
-        )
-        return None
+    return _rasterize(
+        verts.tobytes(),
+        len(verts),
+        roi.kind,
+        float(sy),
+        float(sx),
+        tuple(image_shape),
+    )
 
 
 def _layer_translate(active_image_layer: Image) -> tuple[float, float]:
@@ -203,19 +195,17 @@ def records_by_track_and_frame(
 def iter_roi_masks(
     records: list[RoiRecord], active_image_layer: Image, image_shape
 ) -> Iterator[tuple[RoiRecord, np.ndarray]]:
-    """Yield each usable ROI with its boolean mask over *image_shape*.
+    """Yield each ROI with its boolean mask over *image_shape*.
 
-    Skips broken geometry and any ROI that fails to rasterize, so the measurements
-    built on it agree on which ROIs count. The track time series rasterizes one
-    record per frame through ``_roi_mask`` instead.
+    Geometry is validated where an ROI enters (``RoiGeometry``), so one that cannot be
+    rasterized is a bug and raises. The track time series rasterizes one record per
+    frame through ``_roi_mask`` instead.
     """
     sy, sx = _scale_sy_sx(active_image_layer)
     ty, tx = _layer_translate(active_image_layer)
 
     for roi in records:
-        mask = _roi_mask(roi, sy=sy, sx=sx, ty=ty, tx=tx, image_shape=image_shape)
-        if mask is not None:
-            yield roi, mask
+        yield roi, _roi_mask(roi, sy=sy, sx=sx, ty=ty, tx=tx, image_shape=image_shape)
 
 
 @dataclass(frozen=True)
@@ -626,7 +616,7 @@ def compute_roi_track_time_series(
         if record is None:
             return None
         mask = _roi_mask(record, sy=sy, sx=sx, ty=ty, tx=tx, image_shape=image_shape)
-        return None if mask is None else (record, mask)
+        return record, mask
 
     return x, {
         track_id: _feature_series(

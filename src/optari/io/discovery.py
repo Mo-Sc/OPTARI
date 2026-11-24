@@ -108,10 +108,14 @@ def _read_internal_scan_name(path: Path, kind: str) -> str | None:
             with closing(get_hdf5_reader(str(path))) as reader:
                 name = reader.get_scan_name()
             return str(name) if name else None
+    except KeyError:
+        logger.info("'%s' records no scan name", path.name)
     except Exception:
-        logger.debug(
-            "failed to read internal scan name from '%s'",
-            path,
+        # The name is only a label, so whatever is wrong with the file must not stop
+        # the other scans from being listed.
+        logger.warning(
+            "could not read the scan name of '%s', listing it by its file name",
+            path.name,
             exc_info=True,
         )
     return None
