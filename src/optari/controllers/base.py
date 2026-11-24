@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from functools import partial
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -19,6 +18,7 @@ from optari.patato_bridge import (
     scale_from_patato_obj,
 )
 from optari.utils.metadata import json_default
+from optari.utils.misc import ModelDownload
 from optari.utils.tasks import download_then, start_task
 from optari.widgets.dock_helpers import (
     add_preset_to_combo,
@@ -178,8 +178,8 @@ class TaskControllerBase:
             dock.status_label.setText(f"Removed preset: {removed_path.name}")
 
     # ============ running a step from the dock ============
-    def weights_to_fetch(self, params) -> tuple[Path, str | None] | None:
-        """(local path, download url) a run needs on disk first, or None."""
+    def weights_to_fetch(self, params) -> ModelDownload | None:
+        """The weights a run needs on disk first, or None."""
         return None
 
     def run_from_ui(self, dock) -> None:

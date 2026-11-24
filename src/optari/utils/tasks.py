@@ -164,6 +164,7 @@ def download_then(
     optari_controller: OptariController,
     model_path: Path,
     url: str | None,
+    sha256: str | None,
     status_label: QLabel,
     then: Callable[[], None],
 ) -> None:
@@ -192,7 +193,7 @@ def download_then(
         start_task(
             optari_controller,
             BackgroundStep(
-                partial(download_chunks, response, model_path),
+                partial(download_chunks, response, model_path, sha256),
                 total=total_size,
                 desc=f"Downloading {model_path.name}",
             ),

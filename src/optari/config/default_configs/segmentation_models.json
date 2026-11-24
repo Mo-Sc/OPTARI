@@ -24,7 +24,8 @@
         "combine_class_groups": [[2,6]],
         "remove_small_objects_config": [[1, 50], [3,50], [4,50], [7,50], [8,50], [9,50], [2,25]]
       },
-      "url": "https://faubox.rrze.uni-erlangen.de/dl/fiGZkvzajyJASwFhfZt3DQ/c_unet_ta_20260928_gastrocnemius.onnx"
+      "url": "https://faubox.rrze.uni-erlangen.de/dl/fiGZkvzajyJASwFhfZt3DQ/c_unet_ta_20260928_gastrocnemius.onnx",
+      "sha256": "6a72d4e51e51690e8e40e3083a043c4d11a5494371edc8dc7238bec84402d6ce"
     },
     {
       "adapter_class": "UKErUSSegAdapter",
@@ -50,7 +51,8 @@
         "combine_class_groups": [[2,6]],
         "remove_small_objects_config": [[1, 50], [3,50], [4,50], [7,50], [8,50], [9,50], [2,25]]
       },
-      "url": "https://faubox.rrze.uni-erlangen.de/dl/fi6CWMbgydi2MRmik3Bkd5/c_unet_ta_20260928_tibialis-anterior-long.onnx"
+      "url": "https://faubox.rrze.uni-erlangen.de/dl/fi6CWMbgydi2MRmik3Bkd5/c_unet_ta_20260928_tibialis-anterior-long.onnx",
+      "sha256": "dc349f5d89ee7473bdb4ab5721ad4abb66b763ff83f0a0030c1e62f019108acd"
     },
     {
       "adapter_class": "UKErUSSegAdapter",
@@ -76,7 +78,8 @@
         "combine_class_groups": [[2,6]],
         "remove_small_objects_config": [[1, 50], [3,50], [4,50], [7,50], [8,50], [9,50], [2,25]]
       },
-      "url": "https://faubox.rrze.uni-erlangen.de/dl/fiJp2FeiSfj3pHEJa8iwh5/c_unet_ta_20260928_vastus-lateralis.onnx"
+      "url": "https://faubox.rrze.uni-erlangen.de/dl/fiJp2FeiSfj3pHEJa8iwh5/c_unet_ta_20260928_vastus-lateralis.onnx",
+      "sha256": "7a0e0aa6bbd1d584287beab9f27479be447f8c2cea0232f3cef634f5817043d6"
     }
   ]
 }

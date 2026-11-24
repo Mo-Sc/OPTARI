@@ -38,6 +38,7 @@ from qtpy.QtWidgets import (
 
 from optari.config import settings
 from optari.config.config import (
+    DEFAULT_DOWNLOAD_TIMEOUT_S,
     FRAME_SELECTORS,
     read_user_config_dict,
     write_user_config_dict,
@@ -72,8 +73,8 @@ COLOR_MAP_KEYS: list[tuple[str, str]] = [
 SCALE_AXES = ("frame", "z", "x")
 
 WHEN_APPLIED = (
-    "Operator, analysis ID, histogram bins, ROI table columns, ROI colors and labels apply "
-    "from their next update. Everything else needs a restart."
+    "Operator, analysis ID, download timeout, histogram bins, ROI table columns, ROI "
+    "colors and labels apply from their next update. Everything else needs a restart."
 )
 
 
@@ -186,6 +187,15 @@ class SettingsDialog(QDialog):
         self.histogram_bins_spin = QSpinBox()
         self.histogram_bins_spin.setRange(2, 1000)
         form.addRow("Histogram bins", self.histogram_bins_spin)
+
+        self.download_timeout_spin = QSpinBox()
+        self.download_timeout_spin.setRange(1, 3600)
+        self.download_timeout_spin.setSuffix(" s")
+        self.download_timeout_spin.setToolTip(
+            "How long a model download waits for the server before it gives up. "
+            "Raise it on a slow connection."
+        )
+        form.addRow("Download timeout", self.download_timeout_spin)
 
         return widget
 
@@ -392,6 +402,9 @@ class SettingsDialog(QDialog):
         self.log_level_combo.setCurrentText(str(general["LOG_LEVEL"]).upper())
         self.gui_log_level_combo.setCurrentText(str(general["GUI_LOG_LEVEL"]).upper())
         self.histogram_bins_spin.setValue(int(data["analysis"]["histogram_bins"]))
+        self.download_timeout_spin.setValue(
+            int(general.get("DOWNLOAD_TIMEOUT_S", DEFAULT_DOWNLOAD_TIMEOUT_S))
+        )
 
         self.default_pa_layer_edit.setText(str(general["DEFAULT_PA_LAYER"]))
 
@@ -444,6 +457,7 @@ class SettingsDialog(QDialog):
         general["ANALYSIS_ID"] = self.analysis_id_edit.text().strip()
         general["LOG_LEVEL"] = self.log_level_combo.currentText()
         general["GUI_LOG_LEVEL"] = self.gui_log_level_combo.currentText()
+        general["DOWNLOAD_TIMEOUT_S"] = self.download_timeout_spin.value()
         general["DEFAULT_PA_LAYER"] = self.default_pa_layer_edit.text().strip()
         frame_mode = self.frame_mode_combo.currentData()
         general["DEFAULT_FRAME_INDEX"] = (

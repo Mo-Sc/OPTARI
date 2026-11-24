@@ -33,6 +33,7 @@ from optari.patato_bridge import (
     pa_layer_metadata,
     scale_from_patato_obj,
 )
+from optari.utils.misc import ModelDownload
 from optari.utils.presets import PresetStore
 from optari.utils.setup import (
     get_user_presets_dir,
@@ -376,12 +377,14 @@ class ReconstructionController(TaskControllerBase):
             frame_id=frame_id,
         )
 
-    def weights_to_fetch(self, params: ReconParams) -> tuple[Path, str | None] | None:
+    def weights_to_fetch(self, params: ReconParams) -> ModelDownload | None:
         """DeepMB needs its ONNX weights on disk before the preset can be built."""
         if params.algorithm_name != DEEPMB_ALGORITHM:
             return None
         extra = params.settings[ReconAttributeTags.ADDITIONAL_PARAMETERS]
-        return resolve_model_path(extra["model_path"]), extra.get("model_url")
+        return ModelDownload(
+            resolve_model_path(extra["model_path"]), extra.get("model_url")
+        )
 
     def prepare(self, params: ReconParams) -> BackgroundStep:
         """Validate *params* and return the work to run. Raises ValueError if it can't

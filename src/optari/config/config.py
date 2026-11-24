@@ -15,6 +15,9 @@ CONFIG_SCHEMA_VERSION = json.loads(
     get_default_config_file().read_text(encoding="utf-8")
 )["schema_version"]
 
+# Seconds a model download waits for the server, per step (answer, next chunk)
+DEFAULT_DOWNLOAD_TIMEOUT_S = 20
+
 # Named frames a scan can open on (DEFAULT_FRAME_INDEX, a batch preset's "frame"), next
 # to a plain frame number, with the label the Settings dialog shows.
 # ScanController.go_to_frame resolves them.
@@ -46,6 +49,7 @@ class GeneralConfig:
     DEFAULT_VISIBLE_DOCKS: dict = field(
         default_factory=dict
     )  # dock label -> 0/1, missing = visible
+    DOWNLOAD_TIMEOUT_S: int = DEFAULT_DOWNLOAD_TIMEOUT_S
 
 
 @dataclass(frozen=True)
@@ -118,6 +122,7 @@ class OptariConfig:
             self.general,
             OPERATOR=new.general.OPERATOR,
             ANALYSIS_ID=new.general.ANALYSIS_ID,
+            DOWNLOAD_TIMEOUT_S=new.general.DOWNLOAD_TIMEOUT_S,
         )
 
 

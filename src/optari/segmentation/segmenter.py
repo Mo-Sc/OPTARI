@@ -66,6 +66,7 @@ class SegmentationModelConfig:
     adapter_class: str
     postprocessing_config: dict | None = None
     url: str | None = None
+    sha256: str | None = None
 
 
 def load_model_registry() -> dict[str, SegmentationModelConfig]:
@@ -93,6 +94,7 @@ def load_model_registry() -> dict[str, SegmentationModelConfig]:
             adapter_class=str(item["adapter_class"]),
             postprocessing_config=item.get("postprocessing_config", None),
             url=item.get("url", None),
+            sha256=item.get("sha256", None),
         )
 
     return models

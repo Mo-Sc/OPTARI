@@ -27,7 +27,7 @@ from optari.segmentation.segmenter import (
     create_segmenter,
     load_model_registry,
 )
-from optari.utils.misc import parse_float_input
+from optari.utils.misc import ModelDownload, parse_float_input
 from optari.utils.presets import PresetStore
 from optari.utils.setup import (
     get_user_models_dir,
@@ -587,11 +587,11 @@ class SegmentationController(TaskControllerBase):
             raise ValueError(f"Unknown segmentation model: {model_id}")
         return get_user_models_dir() / self._model_registry[model_id].filename
 
-    def weights_to_fetch(self, params: SegmentParams) -> tuple[Path, str | None]:
-        """Local path and download URL for the model *params* requires."""
-        return (
-            self.model_weights_path(params.model_id),
-            self._model_registry[params.model_id].url,
+    def weights_to_fetch(self, params: SegmentParams) -> ModelDownload:
+        """Where the model *params* requires lives, and where to download it."""
+        config = self._model_registry[params.model_id]
+        return ModelDownload(
+            self.model_weights_path(params.model_id), config.url, config.sha256
         )
 
     def prepare(self, params: SegmentParams) -> BackgroundStep:
