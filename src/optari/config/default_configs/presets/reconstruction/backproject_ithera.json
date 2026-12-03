@@ -1,9 +1,10 @@
 {
   "FILTER_HIGH_PASS": 50000,
   "FILTER_LOW_PASS": 5500000.0,
-  "IRF": true,
-  "IRF_TIME_ZERO": "peak",
-  "HILBERT_TRANSFORM": true,
+  "FILTER_FIR_TAPS": 1025,
+  "INVERT_POLARITY": true,
+  "IRF": false,
+  "HILBERT_TRANSFORM": false,
   "DAQ_DELAY_CORRECTION": true,
   "ENVELOPE_DETECTION": false,
   "INTERPOLATE_TIME": 3,

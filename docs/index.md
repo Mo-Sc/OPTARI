@@ -16,6 +16,10 @@ visualization, then adds a multi-patient study workflow, ROI annotation, automat
 - iThera MSOT Acuity Echo
 - iThera Frontier ([open points](https://github.com/Mo-Sc/OPTARI/issues/105))
 
+Thanks to the IPASC reader, other array geometries work too, as long as the file holds the detector positions, the
+sampling rate and the wavelengths. The [MI-LSD notebooks](https://github.com/Mo-Sc/OPTARI/tree/main/results/mi_lsd) show this for an L7-4 linear array on a Verasonics
+Vantage, with the public dataset of Kirchner et al. ([Zenodo](https://doi.org/10.5281/zenodo.5929161)).
+
 <div class="grid cards" markdown>
 
 - :material-download: **First Time:**

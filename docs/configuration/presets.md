@@ -40,14 +40,22 @@ See [ROI Annotation](../user-guide/roi-annotation.md#roi-presets) for how to cre
 
 ## Reconstruction presets (`presets/reconstruction/`)
 
-Reconstruction algorithm and filtering parameters, passed through to PATATO and DeepMB.
+Reconstruction algorithm and filtering parameters, passed through to PATATO and DeepMB. `RECONSTRUCTION_ALGORITHM`
+picks the algorithm.
 
-```json title="backproject_clinical.json"
+### Common keys
+
+Keys most presets share:
+
+```json title="backproject_ithera.json"
 {
-  "FILTER_HIGH_PASS": null,
-  "FILTER_LOW_PASS": 7500000.0,
-  "IRF": true,
-  "HILBERT_TRANSFORM": true,
+  "FILTER_HIGH_PASS": 50000,
+  "FILTER_LOW_PASS": 5500000.0,
+  "FILTER_FIR_TAPS": 1025,
+  "INVERT_POLARITY": true,
+  "IRF": false,
+  "HILBERT_TRANSFORM": false,
+  "DAQ_DELAY_CORRECTION": true,
   "ENVELOPE_DETECTION": false,
   "INTERPOLATE_TIME": 3,
   "INTERPOLATE_DETECTORS": 2,
@@ -58,16 +66,40 @@ Reconstruction algorithm and filtering parameters, passed through to PATATO and 
   "RECONSTRUCTION_NZ": 400,
   "RECONSTRUCTION_PARAMS": {},
   "RECONSTRUCTION_ALGORITHM": "Reference Backprojection",
-  "RECONSTRUCTION_SPEED_OF_SOUND": 1500
+  "RECONSTRUCTION_SPEED_OF_SOUND": 1497
 }
 ```
 
-Two optional keys control the timing of the preprocessing:
+The field of view is an extent in metres, centred on PATATO's origin, or a `[start, end]` pair for an off-centre one, such as the
+tissue below a linear array. Pairs have to be set on `X`, `Y` and `Z` together. PATATO's `z` points up, so 0 to 30 mm below a probe at
+`z = 0` is `[-0.030, 0.0]`.
+`RECONSTRUCTION_PARAMS` holds settings specific to the algorithm.
 
-- `DAQ_DELAY_CORRECTION` (`true`/`false`): iThera scanners start recording 200 ns after the laser pulse (`DAQTriggerDelay` in the `.msot` file). Without the correction every structure appears about 0.3 mm too shallow. With it on, a scan that records no delay is refused with an error instead of being reconstructed as if there were none; this applies to HDF5 files converted before OPTARI stored the delay, which have to be converted again from the original scan.
-- `IRF_TIME_ZERO`: where the impulse response's time zero is assumed when `IRF` is on. `"centre"` (PATATO's default) or `"peak"` makes the impulse-response correction sharpen the signal without moving it.
+`FILTER_HIGH_PASS` and `FILTER_LOW_PASS` are the band-pass cutoffs in Hz (`null` leaves that side open). By default the band-pass is an ideal filter with short linear ramps at the cutoffs, truncated to `WINDOW_SIZE` samples (1024 by default). `FILTER_FIR_TAPS` (optional, an odd number) replaces it with a Hann-windowed FIR filter of that many taps, applied with zero phase, whose cutoffs are the -6 dB points. This is the filter type iThera seems to use ("FIR zero phase").
 
-DeepMB presets differ: The network's output grid is fixed and read from the model file, so a DeepMB preset has no `RECONSTRUCTION_N*` or `RECONSTRUCTION_FIELD_OF_VIEW_*` keys and is refused if it sets them. The model does its own band-pass filtering and windowing, so `IRF`, `HILBERT_TRANSFORM` and `DAQ_DELAY_CORRECTION` stay off, the interpolation factors stay 1, and the speed of sound must lie in the model's trained range (1440 to 1580 m/s for v1.6.0). `OFFSET_Z` shifts the image in depth, in mm, from where a centred grid would sit. Its 33 mm deep FOV is first centred in the scan's 40 mm one. The model's own geometry is 3.5 mm deeper than centred (its first row 7.0 mm below the scan's FOV edge), but visual alignment is best at 3.2 mm (first row at 6.7 mm), so that is what the preset uses. `laser_energy` stays 1.0 because PATATO already corrects each pulse for its laser energy.
+`INVERT_POLARITY` (`true`/`false`, off by default) negates the signals. It does not change sO2, which is a ratio.
+
+`DAQ_DELAY_CORRECTION` (`true`/`false`, optional): iThera scanners start recording 200 ns after the laser pulse (`DAQTriggerDelay` in the `.msot` file).
+
+`OFFSET_X` and `OFFSET_Z` (in mm, optional, 0 by default) move the finished image sideways and in depth within the scan. A positive `OFFSET_Z` moves it deeper, a positive `OFFSET_X` to the right. The model-based and DeepMB presets use it to line their images up with the backprojection.
+
+### Backprojection
+
+Two backprojection presets are included for iThera scans. `backproject_ithera` reproduces iThera's own default backprojection: its parameters come from that reconstruction's metadata (band-pass, filter type, interpolation, field of view, acquisition delay, 1497 m/s), and the filter length and sign convention were matched to the stored images. `backproject_patato` uses PATATO's recommended clinical settings (its `backproject_clinical` preset).
+
+`IRF_TIME_ZERO` (optional): where the impulse response's time zero is assumed when `IRF` is on. `"centre"` (PATATO's default) or `"peak"`, which makes the impulse-response correction sharpen the signal without moving it.
+
+`ENVELOPE_AFTER_RECONSTRUCTION` (`true`/`false`, off by default) returns the envelope of the reconstructed image, where `ENVELOPE_DETECTION` takes the
+envelope of the channel data before backprojection. It needs `HILBERT_TRANSFORM`, the `Standard Preprocessor` and
+`Reference Backprojection`, and is refused otherwise.
+
+### Model-based
+
+`"Model Based Reconstruction"` is experimental and included as `modelbased_patato`: PATATO's model-based algorithm with its default settings, adjusted to iThera scans. The model already contains the scanner's impulse response, so `IRF` and `HILBERT_TRANSFORM` stay off.
+
+### DeepMB
+
+`"DeepMB ONNX Reconstruction"` is experimental and included as `deepmb_ithera`. The network's output grid is fixed and read from the model file, so a DeepMB preset has no `RECONSTRUCTION_N*` or `RECONSTRUCTION_FIELD_OF_VIEW_*` keys and is refused if it sets them. The model does its own band-pass filtering and windowing, so `IRF`, `HILBERT_TRANSFORM` and `DAQ_DELAY_CORRECTION` stay off, the interpolation factors stay 1, and the speed of sound must lie in the model's trained range (1440 to 1580 m/s for v1.6.0). `laser_energy` stays 1.0 because PATATO already corrects each pulse for its laser energy. Its 33 mm deep FOV is centred in the scan's 40 mm one. The model's own geometry is 3.5 mm deeper than centred (its first row 7.0 mm below the scan's FOV edge), but visual alignment is best at 3.2 mm (first row at 6.7 mm), so the preset sets `OFFSET_Z` to 3.2.
 
 ## Unmixing presets (`presets/unmixing/`)
 

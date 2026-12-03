@@ -41,7 +41,7 @@ To add a new feature with a dock requires two files and one line to include it:
 | `ScanController` | The Scan Browser's study, loading a scan (iThera/HDF5/IPASC), opening Frontier databases, building napari layers, frame selection (incl. motion scoring). Finding studies and scans is in `optari/io/discovery.py`, shared with batch mode. |
 | `RoiController` | The ROI shapes layer, live/saved analysis tables, ROI presets and placement. See [The ROI System](roi-system.md). |
 | `SegmentationController` | The ONNX model registry, running inference, the segmentation `Labels` layer, and automatic ROI-from-mask placement. |
-| `ReconstructionController` | Reconstruction presets and running PATATO's backprojection/DeepMB pipelines. |
+| `ReconstructionController` | Reconstruction presets and running PATATO's backprojection, model-based and DeepMB pipelines. |
 | `UnmixingController` | Unmixing presets and running PATATO's spectral unmixing (+ THb/sO2). |
 | `AnalysisController` | Time-series, histogram and spectral plots (pyqtgraph) over selected ROIs. |
 | `ViewerExportController` | Rendering a layer or the current view to PNG/TIFF/video. |
