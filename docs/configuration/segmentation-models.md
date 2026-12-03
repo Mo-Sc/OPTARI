@@ -27,14 +27,14 @@ independent of the segmentation preset. See [Segmentation](../user-guide/segment
         "9": "Gel"
       },
       "class_colors": {
-        "1": "#7A5230",
-        "2": "#F2F2F2",
-        "3": "#D55E00",
-        "4": "#CC79A7",
-        "5": "#009E73",
-        "7": "#999999",
-        "8": "#F0E442",
-        "9": "#56B4E9"
+        "1": "#9289E8",
+        "2": "#5BD5F8",
+        "3": "#782506",
+        "4": "#6C02C1",
+        "5": "#473A9F",
+        "7": "#8FADB2",
+        "8": "#FEF71C",
+        "9": "#86909A"
       },
       "default_class": "Muscle 1",
       "postprocessing_config": {
