@@ -51,7 +51,7 @@ Keys most presets share:
 {
   "FILTER_HIGH_PASS": 50000,
   "FILTER_LOW_PASS": 5500000.0,
-  "FILTER_FIR_TAPS": 1025,
+  "FILTER_FIR_TAPS": 897,
   "INVERT_POLARITY": true,
   "IRF": false,
   "HILBERT_TRANSFORM": false,
@@ -85,7 +85,7 @@ tissue below a linear array. Pairs have to be set on `X`, `Y` and `Z` together. 
 
 ### Backprojection
 
-Two backprojection presets are included for iThera scans. `backproject_ithera` reproduces iThera's own default backprojection: its parameters come from that reconstruction's metadata (band-pass, filter type, interpolation, field of view, acquisition delay, 1497 m/s), and the filter length and sign convention were matched to the stored images. `backproject_patato` uses PATATO's recommended clinical settings (its `backproject_clinical` preset).
+Two backprojection presets are included for iThera scans. `backproject_ithera` reproduces iThera's own default backprojection: its parameters come from that reconstruction's metadata (band-pass, filter type, interpolation, field of view, acquisition delay, 1497 m/s), and the sign convention and filter length was matched to the stored images. `backproject_patato` uses PATATO's recommended clinical settings (its `backproject_clinical` preset).
 
 `IRF_TIME_ZERO` (optional): where the impulse response's time zero is assumed when `IRF` is on. `"centre"` (PATATO's default) or `"peak"`, which makes the impulse-response correction sharpen the signal without moving it.
 
