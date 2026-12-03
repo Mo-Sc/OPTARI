@@ -39,7 +39,7 @@ from optari.widgets.annotation_dock import AnnotationDock
 from optari.widgets.histogram_dock import HistogramDock
 from optari.widgets.info_dock import InfoDock
 from optari.widgets.layer_metadata_dialog import LayerMetadataDialog
-from optari.widgets.motion_dock import MotionDock
+from optari.widgets.frame_qc_dock import FrameQCDock
 from optari.widgets.reconstruction_dock import ReconstructionDock
 from optari.widgets.roi_dock import RoiDock
 from optari.widgets.scan_browser_dock import ScanBrowserDock
@@ -93,7 +93,7 @@ class OptariController:
         self.info_dock: InfoDock | None = None
         self.roi_dock: RoiDock | None = None
         self.time_analysis_dock: TimeAnalysisDock | None = None
-        self.motion_dock: MotionDock | None = None
+        self.frame_qc_dock: FrameQCDock | None = None
         self.histogram_dock: HistogramDock | None = None
         self.spectrum_dock: SpectrumDock | None = None
         self.annotation_dock: AnnotationDock | None = None

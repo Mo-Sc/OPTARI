@@ -80,7 +80,7 @@ Every saved measurement records the filter it was computed with in the `intensit
 
 ## ROI Presets
 
-To place the same ROI consistently across multiple frames, scans, or clinical studies, a ROI can be saved to the **ROI Presets** library. The library can be found at the top of the `Annotation` dock on the right. A sample workflow is available in the [Sample Workflows](clinical-workflows/manual-roi-workflow.md).
+To place the same ROI consistently across multiple frames, scans, or clinical studies, a ROI can be saved to the **ROI Presets** library. The library can be found at the top of the `Annotation` dock on the right. A sample workflow is available in the [Sample Workflows](../clinical-workflows/manual-roi-workflow.md).
 
 - **Place a ROI:** Select a ROI preset from the list by clicking on it. Additional information about that ROI will be shown (if available). To place the ROI on the viewer, double-click the list entry, or click the **Apply Preset** button.
 - **Scope:** `Selected Frame` will place the ROI only on the currently selected frame in the viewer. `All Frames` will duplicate the ROI across all the frames in the selected layer.

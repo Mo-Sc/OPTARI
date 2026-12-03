@@ -104,7 +104,7 @@ To retry only the failures, sort `batch_report.xlsx` by `status`, then run the s
     With `"hdf5": "in_place"` a run adds its reconstructions, unmixed layers and ROIs to the existing OPTARI HDF5 files instead of writing copies.
 
 !!! note "Raw time series (IPASC) datasets"
-    An IPASC file holds the raw acoustic signal and no ultrasound, so on such a dataset a plan needs a `reconstruction` step before anything can be measured, and cannot run `segmentation` (that needs ultrasound). Motion-based `frame` selection also needs ultrasound and falls back to frame 0; give a frame number instead.
+    An IPASC file holds the raw acoustic signal and no ultrasound, so on such a dataset a plan needs a `reconstruction` step before anything can be measured, and cannot run `segmentation` (that needs ultrasound). Motion-based `frame` selection (see [Frame Quality Control](frame-quality-control.md)) also needs ultrasound and falls back to frame 0; give a frame number instead.
 
 !!! warning "One run at a time"
     Batch mode uses the same single background-task slot as the docks. It refuses to start while another task is running, and the docks are disabled for the duration of a run.

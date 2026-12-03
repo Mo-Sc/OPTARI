@@ -214,7 +214,7 @@ class SettingsDialog(QDialog):
             self.frame_mode_combo.addItem(label, userData=selector)
         self.frame_mode_combo.addItem("Fixed index", userData="index")
         self.frame_mode_combo.setToolTip(
-            "Motion (Spectral): least tissue motion during the frame's wavelength set, "
+            "Motion (Spectral): least tissue motion during the frame's wavelength set "
             "(important for unmixing). Falls back to frame-to-frame for a scan with "
             "one wavelength. Motion (Frame-to-Frame): least change from the previous "
             "and next frame."

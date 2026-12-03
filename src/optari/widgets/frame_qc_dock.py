@@ -9,8 +9,8 @@ from .dock_helpers import create_bottom_dock_header
 
 
 @dataclass
-class MotionDock:
-    """Motion score of every frame of the loaded scan, scored on its ultrasound."""
+class FrameQCDock:
+    """Spectral and frame-to-frame motion of every frame, scored on the ultrasound."""
 
     widget: QWidget
     refresh_button: QPushButton
@@ -27,7 +27,7 @@ class MotionDock:
     frame_line: pg.InfiniteLine
 
 
-def create_motion_dock() -> MotionDock:
+def create_frame_qc_dock() -> FrameQCDock:
     widget = QWidget()
     layout = QVBoxLayout(widget)
 
@@ -80,7 +80,7 @@ def create_motion_dock() -> MotionDock:
     plot.addItem(frame_line)
     layout.addWidget(plot, stretch=1)
 
-    return MotionDock(
+    return FrameQCDock(
         widget=widget,
         refresh_button=refresh_button,
         status_label=status_label,

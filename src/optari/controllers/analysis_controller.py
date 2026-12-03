@@ -1,6 +1,5 @@
 """Analysis controller: time-series, histogram and spectral plots (pyqtgraph) over
-selected ROIs,
-and the scan's motion score per frame."""
+selected ROIs, and the Frame QC motion scores per frame."""
 
 from __future__ import annotations
 
@@ -39,7 +38,7 @@ class AnalysisController(TaskControllerBase):
         self.optari_controller.time_analysis_dock.refresh_button.setEnabled(has_data)
         self.optari_controller.histogram_dock.refresh_button.setEnabled(has_data)
         self.optari_controller.spectrum_dock.refresh_button.setEnabled(has_data)
-        self.optari_controller.motion_dock.refresh_button.setEnabled(
+        self.optari_controller.frame_qc_dock.refresh_button.setEnabled(
             self.optari_controller.active_us_layer is not None
         )
 
@@ -64,12 +63,12 @@ class AnalysisController(TaskControllerBase):
                 self.on_time_analysis_scope_changed,
             ),
             (
-                ctrl.motion_dock.refresh_button.clicked,
-                self.on_refresh_motion_clicked,
+                ctrl.frame_qc_dock.refresh_button.clicked,
+                self.on_refresh_frame_qc_clicked,
             ),
             (
-                ctrl.motion_dock.frame_line.sigPositionChangeFinished,
-                self.on_motion_frame_line_dragged,
+                ctrl.frame_qc_dock.frame_line.sigPositionChangeFinished,
+                self.on_frame_qc_line_dragged,
             ),
             (
                 ctrl.time_analysis_dock.frame_line.sigPositionChangeFinished,
@@ -97,8 +96,8 @@ class AnalysisController(TaskControllerBase):
         if checked:
             self._refresh_time_analysis_track_combo()
 
-    # ============ motion ============
-    def on_refresh_motion_clicked(self) -> None:
+    # ============ frame QC ============
+    def on_refresh_frame_qc_clicked(self) -> None:
         """Score the loaded scan's motion (once, then cached) and plot it."""
         self.show_motion_scores(compute=True)
 
@@ -109,7 +108,7 @@ class AnalysisController(TaskControllerBase):
         Without *compute* only already cached scores are plotted, so a scan load can
         refresh the dock for free when a motion-based default frame scored it anyway.
         """
-        dock = self.optari_controller.motion_dock
+        dock = self.optari_controller.frame_qc_dock
         scores = self.optari_controller.scan_ctrl.motion_scores(compute=compute)
         if scores is None:
             dock.spectral_curve.setData([], [])
@@ -137,11 +136,13 @@ class AnalysisController(TaskControllerBase):
             dock.spectral_curve.setData([], [])
             dock.spectral_standout.setOpts(x=[], height=[])
             dock.stillest.setData([stillest_frame], [frame[stillest_frame]])
-            dock.status_label.setText(
+            status = (
                 "One image per wavelength set, so no spectral motion. Lowest "
-                f"frame-to-frame motion: frame {stillest_frame} (green). "
-                f"{len(frame_out)} frame(s) with unusual motion shaded."
+                f"frame-to-frame motion: frame {stillest_frame} (green)."
             )
+            if frame_out.size:
+                status += f" {len(frame_out)} frame(s) with unusual motion shaded."
+            dock.status_label.setText(status)
         else:
             stillest_spectral = int(np.nanargmin(spectral))
             # NaN: wavelength sets without a US refresh, drawn as gaps
@@ -156,13 +157,27 @@ class AnalysisController(TaskControllerBase):
                 [stillest_spectral, stillest_frame],
                 [spectral[stillest_spectral], frame[stillest_frame]],
             )
-            dock.status_label.setText(
+            status = (
                 f"Lowest motion: frame {stillest_spectral} spectral, frame "
-                f"{stillest_frame} frame-to-frame (green). Unusual motion shaded: "
-                f"{len(spectral_out)} spectral, {len(frame_out)} frame-to-frame. "
-                f"{int(np.isnan(spectral).sum())} wavelength set(s) without a US "
-                "refresh are not scored."
+                f"{stillest_frame} frame-to-frame (green)."
             )
+            shaded = ", ".join(
+                f"{n} {kind}"
+                for n, kind in (
+                    (len(spectral_out), "spectral"),
+                    (len(frame_out), "frame-to-frame"),
+                )
+                if n
+            )
+            if shaded:
+                status += f" Unusual motion shaded: {shaded}."
+            unscored = int(np.isnan(spectral).sum())
+            if unscored:
+                status += (
+                    f" {unscored} wavelength set(s) without a US refresh are not "
+                    "scored."
+                )
+            dock.status_label.setText(status)
         dock.frame_line.show()
         self.update_frame_lines()
 
@@ -179,12 +194,12 @@ class AnalysisController(TaskControllerBase):
             dock.clear()
 
     def update_frame_lines(self) -> None:
-        """Move the Motion and Temporal frame lines to the viewer's current frame."""
+        """Move the Frame QC and Time Analysis frame lines to the viewer's frame."""
         frame_channel = selected_frame_and_channel(self.viewer)
         if frame_channel is None:
             return
         frame = frame_channel[0]
-        self.optari_controller.motion_dock.frame_line.setValue(frame)
+        self.optari_controller.frame_qc_dock.frame_line.setValue(frame)
 
         time_analysis = self.optari_controller.time_analysis_dock
         plotted = np.flatnonzero(time_analysis.plotted_frames == frame)
@@ -193,7 +208,7 @@ class AnalysisController(TaskControllerBase):
         if plotted.size:
             time_analysis.frame_line.setValue(time_analysis.plotted_x[plotted[0]])
 
-    def on_motion_frame_line_dragged(self, line) -> None:
+    def on_frame_qc_line_dragged(self, line) -> None:
         """Show the frame the user dragged the line to."""
         last_frame = int(self.viewer.dims.nsteps[0]) - 1
         self.viewer.dims.set_point(0, int(np.clip(round(line.value()), 0, last_frame)))

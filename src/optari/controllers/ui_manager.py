@@ -14,7 +14,7 @@ from qtpy.QtCore import QTimer
 from optari.widgets.annotation_dock import create_annotation_dock
 from optari.widgets.histogram_dock import create_histogram_dock
 from optari.widgets.info_dock import create_info_dock
-from optari.widgets.motion_dock import create_motion_dock
+from optari.widgets.frame_qc_dock import create_frame_qc_dock
 from optari.widgets.reconstruction_dock import create_reconstruction_dock
 from optari.widgets.roi_dock import create_roi_dock
 from optari.widgets.scan_browser_dock import create_scan_browser_dock
@@ -49,7 +49,7 @@ DOCKS = (
         "bottom",
         True,
     ),
-    ("motion_dock", create_motion_dock, "Frame QC", "bottom", True),
+    ("frame_qc_dock", create_frame_qc_dock, "Frame QC", "bottom", True),
     ("histogram_dock", create_histogram_dock, "Histogram", "bottom", True),
     ("spectrum_dock", create_spectrum_dock, "Spectral", "bottom", True),
     ("annotation_dock", create_annotation_dock, "Annotation", "right", True),

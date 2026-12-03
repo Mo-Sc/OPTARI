@@ -1,6 +1,6 @@
 """Template dock for a new feature, see "Adding a feature" in the developer guide.
 
-To activate, uncommented in OptariController`.
+To activate, uncomment it in `OptariController`.
 """
 
 from __future__ import annotations

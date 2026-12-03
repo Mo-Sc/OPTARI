@@ -78,6 +78,7 @@ nav:
       - Metadata: user-guide/metadata.md
       - ROI Annotation: user-guide/roi-annotation.md
       - Temporal & Spectral Analysis: user-guide/temporal-and-spectral-analysis.md
+      - Frame Quality Control: user-guide/frame-quality-control.md
       - Segmentation: user-guide/segmentation.md
       - Reconstruction: user-guide/reconstruction.md
       - Unmixing: user-guide/unmixing.md
@@ -90,7 +91,6 @@ nav:
       - Segmentation + Unmixing Workflow: clinical-workflows/segmentation-unmixing-workflow.md
       - Tracking Intensity over Time: clinical-workflows/time-tracking-workflow.md
       - Batch Mode: clinical-workflows/batch-mode-workflow.md
-      - Motion Correction: clinical-workflows/motion-correction-workflow.md
   - Configuration:
       - Overview: configuration/index.md
       - Configuration Schema: configuration/configuration-schema.md
