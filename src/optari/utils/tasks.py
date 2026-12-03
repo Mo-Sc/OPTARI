@@ -99,7 +99,11 @@ def run_background_task(
     progress_bar = cancelable_progress(total=step.total, desc=step.desc)
     # napari only calls cancel_callback when iterating the bar, which this manually
     # updated bar never is, so its Cancel button is pointed at the worker directly.
-    progress_bar.cancel = worker.quit
+    def cancel() -> None:
+        worker.quit()
+        progress_bar.set_description(f"{step.desc} (cancelling…)")
+
+    progress_bar.cancel = cancel
     outcome: list[Outcome] = [("error", f"{step.desc} produced no result")]
 
     def settle(kind: str, value: object = None) -> None:

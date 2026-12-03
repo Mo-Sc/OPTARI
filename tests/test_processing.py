@@ -43,17 +43,11 @@ WAVELENGTHS = [
 ]
 
 
-def brightest_pixel(image_2d):
-    return np.unravel_index(np.argmax(image_2d), image_2d.shape)
-
-
 @pytest.fixture(scope="module")
 def backprojection(hdf5_scan):
     preset = PresetStore(get_user_presets_dir("reconstruction")).load(
         "backproject_ithera"
     )
-    # Scan_3.hdf5 was converted before acquisition delays were stored
-    preset["DAQ_DELAY_CORRECTION"] = False
     (recon, _), steps = run_to_end(
         reconstruct_frames(preset, hdf5_scan[FRAME : FRAME + 1], 1497.0, chunk_frames=1)
     )
@@ -69,12 +63,8 @@ def test_backprojection_single_frame(backprojection, vendor_recon):
     assert recon.shape == (1, 13, 400, 1, 400) and np.isfinite(ours).all()
     assert recon.fov == pytest.approx((0.04, 0.04))
     assert [int(w) for w in recon.ax_1_labels] == WAVELENGTHS
-    # The vendor image is processed differently, so compare where the
-    # strongest absorber sits rather than pixel values: the skin line at 800 nm.
-    assert (
-        np.abs(np.subtract(brightest_pixel(ours[3]), brightest_pixel(vendor[3]))).max()
-        <= 3
-    )
+    # The vendor image is scaled differently, so compare shapes
+    assert np.corrcoef(ours[3].ravel(), vendor[3].ravel())[0, 1] > 0.95
 
 
 def test_recon_params_from_preset(hdf5_scan):
