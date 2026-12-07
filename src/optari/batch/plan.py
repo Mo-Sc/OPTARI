@@ -11,6 +11,7 @@ the user what is wrong with it must work before anything is loaded.
 from __future__ import annotations
 
 import logging
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,7 +23,7 @@ from patato.unmixing.unmixer import SpectralUnmixer
 from optari.config.config import FRAME_SELECTORS
 from optari.io.discovery import ScanInfo, discover_studies
 from optari.roi.roi_presets import RoiPreset, RoiPresetStore
-from optari.roi.roi_utils import MeasureScope
+from optari.roi.roi_utils import NO_CLAMP, IntensityClamp, MeasureScope
 from optari.segmentation.segmenter import load_model_registry
 from optari.utils.presets import PresetStore
 from optari.utils.setup import (
@@ -36,6 +37,7 @@ logger = logging.getLogger(__name__)
 BATCH_TABLE_NAME = "batch_roi_table.xlsx"
 BATCH_REPORT_NAME = "batch_report.xlsx"
 MEASURE_LAYER_MODES = ("analysis", "all_pa")
+INTENSITY_FILTERS = ("none", "clip", "exclude")
 ROI_FROM_SCAN = "from_scan"
 
 
@@ -118,6 +120,8 @@ class BatchPlan:
     source: str | None = None
     frame: int | str = "spectral_motion"
     measure: MeasureScope = field(default_factory=MeasureScope)
+    # The Annotation dock's ROI Clipping / ROI Exclusion, for every measured layer
+    clamp: IntensityClamp = NO_CLAMP
     outputs: OutputSpec = field(default_factory=OutputSpec)
 
     @property
@@ -223,6 +227,33 @@ def _measure_scope(spec: dict, all_frames: bool) -> MeasureScope:
     )
 
 
+def _intensity_clamp(spec: dict) -> IntensityClamp:
+    """The ``measure`` section's intensity filter, named like the table columns that
+    record it.
+    """
+    mode = spec.get("intensity_filter", "none")
+    if mode not in INTENSITY_FILTERS:
+        raise ValueError(
+            f"Invalid measure.intensity_filter {mode!r}. Use one of {INTENSITY_FILTERS}."
+        )
+    if mode == "none":
+        return NO_CLAMP
+    low, high = spec.get("filter_min"), spec.get("filter_max")
+    for key, bound in (("filter_min", low), ("filter_max", high)):
+        number = isinstance(bound, (int, float)) and not isinstance(bound, bool)
+        if bound is not None and not (number and math.isfinite(bound)):
+            raise ValueError(f"measure.{key} must be a number, got {bound!r}.")
+    if low is None and high is None:
+        raise ValueError(
+            f"The '{mode}' intensity filter needs a minimum, a maximum or both."
+        )
+    if low is not None and high is not None and low > high:
+        raise ValueError(
+            f"The intensity filter minimum {low} is above its maximum {high}."
+        )
+    return IntensityClamp(minimum=low, maximum=high, mode=mode)
+
+
 def _frame_selector(value) -> int | str:
     """A batch preset's ``frame``: a frame number or a ``FRAME_SELECTORS`` key, spectral
     motion if unset.
@@ -276,6 +307,7 @@ def build_plan(*, root: Path, batch_preset: dict, output_dir: Path) -> BatchPlan
     outputs_spec = batch_preset.get("outputs") or {}
     # Strict, since a mistyped "in_place" must not quietly turn into copies.
     hdf5 = outputs_spec.get("hdf5", False)
+    measure_spec = batch_preset.get("measure") or {}
     if hdf5 not in (True, False, "in_place"):
         raise ValueError(
             f'Invalid outputs.hdf5 {hdf5!r}. Use true, false or "in_place".'
@@ -294,9 +326,10 @@ def build_plan(*, root: Path, batch_preset: dict, output_dir: Path) -> BatchPlan
         # the scan's ROIs sit on their own frames, so steps and measurement need them
         # all
         measure=_measure_scope(
-            batch_preset.get("measure") or {},
+            measure_spec,
             bool(batch_preset.get("all_frames", False)) or roi_from_scan,
         ),
+        clamp=_intensity_clamp(measure_spec),
         outputs=OutputSpec(
             xlsx=bool(outputs_spec.get("xlsx", True)),
             hdf5=hdf5 is True,
@@ -561,6 +594,11 @@ def describe_plan(plan: BatchPlan) -> str:
             f"{'all frames' if scope.all_frames else 'analysis frame'}, "
             f"{channels}"
         )
+        clamp = plan.clamp
+        if clamp.label != "none":
+            low = "no minimum" if clamp.minimum is None else clamp.minimum
+            high = "no maximum" if clamp.maximum is None else clamp.maximum
+            lines.append(f"Filter:     {clamp.mode} to {low} … {high}")
     wanted = [
         name
         for name, on in (

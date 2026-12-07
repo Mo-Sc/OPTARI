@@ -47,10 +47,12 @@ from optari.batch.plan import (
 )
 from optari.batch.runner import BatchRunner
 from optari.config.config import FRAME_SELECTORS
+from optari.utils.misc import parse_float_input
 from optari.utils.presets import PresetStore
 from optari.utils.setup import get_user_presets_dir
 from optari.widgets.dock_helpers import (
     add_preset_to_combo,
+    create_number_edit,
     create_preset_controls,
     create_right_dock_shell,
     populate_preset_combo,
@@ -71,6 +73,8 @@ STEP_LABELS = {
     "unmixing": "Unmixing",
     "roi": "ROI",
 }
+# measure.intensity_filter values by the label the form shows
+INTENSITY_FILTERS = {"None": "none", "Clip": "clip", "Exclude": "exclude"}
 # outputs.hdf5 values by the label the form shows
 HDF5_MODES = {"No": False, "Copy": True, "Into scan files": "in_place"}
 
@@ -246,6 +250,22 @@ class BatchDialog(QDialog):
                 self.ultrasound_box,
                 fill=False,
             ),
+        )
+
+        self.filter_combo = QComboBox()
+        self.filter_combo.addItems(INTENSITY_FILTERS)
+        self.filter_combo.setToolTip(
+            "Like ROI Clipping and ROI Exclusion in the Annotation dock. Exclude also changes the pixel count and ROI size. The range applies to every "
+            "measured layer, including unmixed layers, sO2 and the ultrasound."
+        )
+        self.filter_min_edit = create_number_edit(placeholder="no minimum")
+        self.filter_max_edit = create_number_edit(placeholder="no maximum")
+        self.filter_combo.currentIndexChanged.connect(self.on_form_changed)
+        for edit in (self.filter_min_edit, self.filter_max_edit):
+            edit.textChanged.connect(self.on_form_changed)
+        analysis.addRow(
+            "Intensity filter",
+            _row(self.filter_combo, self.filter_min_edit, self.filter_max_edit),
         )
         layout.addWidget(analysis_box)
 
@@ -448,6 +468,20 @@ class BatchDialog(QDialog):
             self.all_layers_box.setChecked(layers == "all_pa")
             self.all_channels_box.setChecked(bool(measure.get("all_channels", True)))
             self.ultrasound_box.setChecked(bool(measure.get("ultrasound", False)))
+            mode = measure.get("intensity_filter", "none")
+            filter_label = next(
+                (label for label, value in INTENSITY_FILTERS.items() if value == mode),
+                None,
+            )
+            if filter_label is None:
+                unshown.append(f"Unknown intensity filter {mode!r}, None is shown.")
+            self.filter_combo.setCurrentText(filter_label or "None")
+            for edit, key in (
+                (self.filter_min_edit, "filter_min"),
+                (self.filter_max_edit, "filter_max"),
+            ):
+                bound = measure.get(key)
+                edit.setText("" if bound is None else str(bound))
 
             self.xlsx_box.setChecked(bool(outputs.get("xlsx", True)))
             self.overlay_box.setChecked(bool(outputs.get("overlay_png", True)))
@@ -482,6 +516,9 @@ class BatchDialog(QDialog):
                 "layers": "all_pa" if self.all_layers_box.isChecked() else "analysis",
                 "all_channels": self.all_channels_box.isChecked(),
                 "ultrasound": self.ultrasound_box.isChecked(),
+                "intensity_filter": INTENSITY_FILTERS[self.filter_combo.currentText()],
+                "filter_min": parse_float_input(self.filter_min_edit.text()),
+                "filter_max": parse_float_input(self.filter_max_edit.text()),
             },
             "outputs": {
                 **(self._loaded_preset.get("outputs") or {}),
@@ -508,8 +545,16 @@ class BatchDialog(QDialog):
             self.all_frames_box.setChecked(True)
         self.all_frames_box.setEnabled(not roi_from_scan)
         measures = self.step_boxes["roi"].isChecked()
-        for box in (self.all_layers_box, self.all_channels_box, self.ultrasound_box):
-            box.setEnabled(measures)
+        for widget in (
+            self.all_layers_box,
+            self.all_channels_box,
+            self.ultrasound_box,
+            self.filter_combo,
+        ):
+            widget.setEnabled(measures)
+        filters = measures and self.filter_combo.currentText() != "None"
+        for edit in (self.filter_min_edit, self.filter_max_edit):
+            edit.setEnabled(filters)
         self.frame_spin.setEnabled(self.frame_combo.currentData() == "index")
         self.overlay_edit.setEnabled(self.overlay_box.isChecked())
         self.json_view.setPlainText(json.dumps(self._form_preset(), indent=2))
