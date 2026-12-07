@@ -252,6 +252,11 @@ class BatchRunner:
         controller = self.controller
         if not controller.scan_ctrl.load_scan(job.scan_path, job.scan_info):
             raise BatchStepError("could not open scan", "load")
+        # a scan that cannot be saved into adds no table rows
+        if self.plan.outputs.hdf5_in_place and not can_save_into_scan(
+            controller.scan_info, controller.pa_data
+        ):
+            raise BatchStepError("not an HDF5 file OPTARI created", "hdf5")
 
         frame_idx = _guard("frame", controller.scan_ctrl.go_to_frame, self.plan.frame)
         self.report.note(job, analysis_frame=frame_idx)
@@ -278,8 +283,10 @@ class BatchRunner:
         # One run works on exactly one reconstruction: everything downstream (unmixing,
         # measurement, overlay) hangs off this layer, so a scan that already contains
         # several reconstructions still produces one unambiguous analysis.
-        source_layer = self._select_source_layer(produced_recon)
-        self.report.note(job, source_layer=source_layer.name)
+        source_layer = None
+        if self.plan.needs_source:
+            source_layer = self._select_source_layer(produced_recon)
+            self.report.note(job, source_layer=source_layer.name)
 
         if self.plan.segmentation is not None:
             params = _guard(
@@ -332,9 +339,9 @@ class BatchRunner:
         layer visibility and contrast rules the GUI maintains, so an overlay taken
         later looks like the one a user would have produced by hand.
         """
-        wanted = self.plan.source or produced_recon
         candidates = pa_layers(self.viewer.layers)
-        if wanted:
+        if self.plan.source:
+            wanted = self.plan.source
             layer = next((l for l in candidates if l.name.startswith(wanted)), None)
             if layer is None:
                 available = ", ".join(l.name for l in candidates) or "none"
@@ -342,6 +349,9 @@ class BatchRunner:
                     f"no reconstruction layer starting with '{wanted}' (scan has: {available})",
                     "source",
                 )
+        elif produced_recon:
+            # By exact name
+            layer = next(l for l in candidates if l.name == produced_recon)
         else:
             # Nothing named and nothing produced: fall back to whatever opening the
             # scan selected, which follows the DEFAULT_PA_LAYER setting.
@@ -446,10 +456,6 @@ class BatchRunner:
 
         # Last, since it closes the scan the overlay and the exports read from.
         if self.plan.outputs.hdf5_in_place:
-            if not can_save_into_scan(
-                self.controller.scan_info, self.controller.pa_data
-            ):
-                raise BatchStepError("not an HDF5 file OPTARI created", "hdf5")
             # Releases the read handle, which HDF5 would not let a writer share.
             self.controller.scan_ctrl.reset_scan_state()
             yield from _in_background(

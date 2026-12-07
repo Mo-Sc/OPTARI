@@ -15,9 +15,11 @@ from qtpy.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QCheckBox,
+    QComboBox,
     QDialog,
     QFileDialog,
     QFormLayout,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -27,24 +29,30 @@ from qtpy.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QScrollArea,
+    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from optari.batch.plan import (
+    ROI_FROM_SCAN,
     build_plan,
     describe_plan,
     plan_warnings,
     validate_plan,
 )
 from optari.batch.runner import BatchRunner
+from optari.config.config import FRAME_SELECTORS
 from optari.utils.presets import PresetStore
 from optari.utils.setup import get_user_presets_dir
 from optari.widgets.dock_helpers import (
     add_preset_to_combo,
     create_preset_controls,
+    create_right_dock_shell,
     populate_preset_combo,
     prompt_preset_name,
     remove_selected_preset,
@@ -56,6 +64,15 @@ logger = logging.getLogger(__name__)
 SCAN_COLUMNS = ["", "Study", "Scan", "Name", "Format", "Status"]
 INCLUDE_COLUMN = 0
 STATUS_COLUMN = 5
+
+STEP_LABELS = {
+    "reconstruction": "Reconstruction",
+    "segmentation": "Segmentation",
+    "unmixing": "Unmixing",
+    "roi": "ROI",
+}
+# outputs.hdf5 values by the label the form shows
+HDF5_MODES = {"No": False, "Copy": True, "Into scan files": "in_place"}
 
 
 class BatchDialog(QDialog):
@@ -69,27 +86,49 @@ class BatchDialog(QDialog):
         super().__init__(parent)
         self.controller = controller
         self.setWindowTitle("OPTARI Batch Processing")
-        self.setMinimumSize(880, 640)
+        self.setMinimumSize(1100, 560)
 
         self._preset_store = PresetStore(get_user_presets_dir("batch"))
+        self._loaded_preset: dict = {}
+        # Set while the form is filled in code, so each change does not re-render
+        self._updating = False
         self._plan = None
         self._runner = None
         self._row_for_key: dict[str, int] = {}
         self._running = False
 
+        # Settings on the left
+        preview = self._build_preview()
+        settings_shell, settings = create_right_dock_shell()
+        settings.setContentsMargins(0, 0, 0, 0)
+        settings.addWidget(self._build_inputs())
+        settings.addWidget(self._build_form())
+        settings.addStretch(1)
+        columns = QHBoxLayout()
+        columns.addWidget(settings_shell, stretch=2)
+        columns.addWidget(preview, stretch=3)
+
         layout = QVBoxLayout(self)
-        layout.addWidget(self._build_inputs())
-        layout.addWidget(self._build_editor())
-        layout.addWidget(self._build_preview(), stretch=1)
+        layout.addLayout(columns, stretch=1)
         layout.addLayout(self._build_actions())
 
+        self._fill_step_combos()
         populate_preset_combo(self.preset_combo, self._preset_store)
         self.on_preset_changed()
+        # Never narrower than the form, since the scroll area only scrolls vertically.
+        scroll_area = settings_shell.findChild(QScrollArea)
+        settings_shell.setMinimumWidth(
+            settings.parentWidget().minimumSizeHint().width()
+            + scroll_area.verticalScrollBar().sizeHint().width()
+            + 2 * scroll_area.frameWidth()
+        )
 
     # ============ construction ============
     def _build_inputs(self) -> QWidget:
-        box = QGroupBox("Dataset and plan")
+        box = QGroupBox("Dataset and preset")
         form = QFormLayout(box)
+        # macOS keeps form fields at their size hint, which cuts the paths short
+        form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
 
         self.root_edit = QLineEdit()
         self.root_edit.setPlaceholderText(
@@ -112,43 +151,147 @@ class BatchDialog(QDialog):
             self.remove_preset_button,
             self._preset_actions,
         ) = create_preset_controls()
-        self.preset_combo.setToolTip(
-            "Selecting a preset loads it into the editor below"
-        )
+        _fixed_width(self.preset_combo)
+        self.preset_combo.setToolTip("Selecting a preset loads it into the form below")
         self.preset_combo.currentIndexChanged.connect(self.on_preset_changed)
         self.save_preset_button.clicked.connect(self.on_save_preset_clicked)
         self.remove_preset_button.clicked.connect(self.on_remove_preset_clicked)
         form.addRow("Batch preset", self.preset_combo)
+        preset_actions = QHBoxLayout()
+        preset_actions.addWidget(self._preset_actions)
+        preset_actions.addStretch(1)
+        form.addRow("", preset_actions)
+
+        self.description_label = QLabel()
+        self.description_label.setWordWrap(True)
+        self.description_label.setStyleSheet("color: gray;")
+        form.addRow("", self.description_label)
         return box
 
-    def _build_editor(self) -> QWidget:
-        box = QGroupBox("Plan (JSON)")
-        layout = QVBoxLayout(box)
+    def _build_form(self) -> QWidget:
+        self.form_box = QWidget()
+        layout = QVBoxLayout(self.form_box)
+        layout.setContentsMargins(0, 0, 0, 0)
 
-        self.preset_edit = QPlainTextEdit()
-        self.preset_edit.setPlaceholderText("JSON batch plan")
-        self.preset_edit.setLineWrapMode(QPlainTextEdit.NoWrap)
-        self.preset_edit.setMaximumHeight(240)
-        self.preset_edit.setToolTip(
-            "Edit the plan here, then Validate. Save Preset writes it back to a file."
+        steps_box = QGroupBox("Steps")
+        steps = QGridLayout(steps_box)
+        self.step_boxes: dict[str, QCheckBox] = {}
+        self.step_combos: dict[str, QComboBox] = {}
+        for row, (step, label) in enumerate(STEP_LABELS.items()):
+            box, combo = QCheckBox(label), QComboBox()
+            _fixed_width(combo)
+            box.toggled.connect(self.on_form_changed)
+            combo.currentIndexChanged.connect(self.on_form_changed)
+            steps.addWidget(box, row, 0)
+            steps.addWidget(combo, row, 1)
+            self.step_boxes[step], self.step_combos[step] = box, combo
+        steps.setColumnStretch(1, 1)
+        layout.addWidget(steps_box)
+
+        analysis_box = QGroupBox("Analysis")
+        analysis = QFormLayout(analysis_box)
+        analysis.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        self.source_combo = QComboBox()
+        self.source_combo.setEditable(True)
+        _fixed_width(self.source_combo)
+        self.source_combo.addItems(["", "Recon: iThera"])
+        self.source_combo.lineEdit().setPlaceholderText("The new one, else the default")
+        self.source_combo.setToolTip(
+            "Layer-name prefix of the reconstruction to analyse, e.g. 'Recon: iThera' "
+            "for the one stored in the scan. Empty: the reconstruction this plan "
+            "makes, or the scan's default OA layer without a reconstruction step."
         )
-        self.preset_edit.textChanged.connect(self.discard_plan)
-        layout.addWidget(self.preset_edit)
+        self.source_combo.currentTextChanged.connect(self.on_form_changed)
+        analysis.addRow("Reconstruction", self.source_combo)
 
-        actions = QHBoxLayout()
-        actions.addWidget(self._preset_actions)
-        actions.addStretch(1)
-        layout.addLayout(actions)
-        return box
+        self.frame_combo = QComboBox()
+        for selector, label in FRAME_SELECTORS.items():
+            self.frame_combo.addItem(label, userData=selector)
+        self.frame_combo.addItem("Fixed index", userData="index")
+        self.frame_combo.setToolTip(
+            "Where a static ROI is drawn and which frame the overlay and report use. "
+            "See Frame Quality Control for the motion options."
+        )
+        self.frame_spin = QSpinBox()
+        self.frame_spin.setRange(0, 100000)
+        self.all_frames_box = QCheckBox("Every frame")
+        self.all_frames_box.setToolTip(
+            "Run every step and measure on every frame instead of the anchor frame "
+            "only. Always on for ROIs stored in the scan."
+        )
+        for signal in (
+            self.frame_combo.currentIndexChanged,
+            self.frame_spin.valueChanged,
+            self.all_frames_box.toggled,
+        ):
+            signal.connect(self.on_form_changed)
+        analysis.addRow(
+            "Anchor frame", _row(self.frame_combo, self.frame_spin, self.all_frames_box)
+        )
+
+        self.all_layers_box = QCheckBox("All OA layers")
+        self.all_layers_box.setToolTip(
+            "Measure every OA layer in the scan, not only the analysed reconstruction "
+            "and what this run unmixes from it"
+        )
+        self.all_channels_box = QCheckBox("All wavelengths")
+        self.ultrasound_box = QCheckBox("Ultrasound")
+        for box in (self.all_layers_box, self.all_channels_box, self.ultrasound_box):
+            box.toggled.connect(self.on_form_changed)
+        analysis.addRow(
+            "Measure",
+            _row(
+                self.all_layers_box,
+                self.all_channels_box,
+                self.ultrasound_box,
+                fill=False,
+            ),
+        )
+        layout.addWidget(analysis_box)
+
+        outputs_box = QGroupBox("Outputs")
+        self.xlsx_box = QCheckBox("Measurement table")
+        self.overlay_box = QCheckBox("Overlay PNG of")
+        self.overlay_edit = QLineEdit()
+        self.overlay_edit.setPlaceholderText("the last layer made")
+        self.overlay_edit.setToolTip("Layer-name prefix of the layer the overlay shows")
+        self.hdf5_combo = QComboBox()
+        self.hdf5_combo.addItems(HDF5_MODES)
+        self.hdf5_combo.setToolTip(
+            "Copy: write each scan to hdf5/ in the output folder. Into scan files: "
+            "save the run's layers and ROIs into the OPTARI HDF5 scans themselves."
+        )
+        self.ipasc_box = QCheckBox("IPASC")
+        for box in (self.xlsx_box, self.overlay_box, self.ipasc_box):
+            box.toggled.connect(self.on_form_changed)
+        self.overlay_edit.textChanged.connect(self.on_form_changed)
+        self.hdf5_combo.currentIndexChanged.connect(self.on_form_changed)
+        outputs = QGridLayout(outputs_box)
+        outputs.addWidget(self.xlsx_box, 0, 0)
+        outputs.addWidget(self.ipasc_box, 0, 1)
+        outputs.addWidget(self.overlay_box, 1, 0)
+        outputs.addWidget(self.overlay_edit, 1, 1)
+        outputs.addWidget(QLabel("HDF5"), 2, 0)
+        outputs.addWidget(self.hdf5_combo, 2, 1)
+        outputs.setColumnStretch(1, 1)
+        layout.addWidget(outputs_box)
+        return self.form_box
 
     def _build_preview(self) -> QWidget:
-        box = QGroupBox("Analysis plan")
+        box = QGroupBox("Validation")
         layout = QVBoxLayout(box)
 
         self.settings_view = QPlainTextEdit()
         self.settings_view.setReadOnly(True)
-        self.settings_view.setMaximumHeight(150)
-        layout.addWidget(self.settings_view)
+        # What Save Preset writes. Read-only, the form is the one way to change it.
+        self.json_view = QPlainTextEdit()
+        self.json_view.setReadOnly(True)
+        self.json_view.setLineWrapMode(QPlainTextEdit.NoWrap)
+        tabs = QTabWidget()
+        tabs.addTab(self.settings_view, "Resolved plan")
+        tabs.addTab(self.json_view, "JSON")
+        tabs.setMaximumHeight(200)
+        layout.addWidget(tabs)
 
         self.problems_label = QLabel()
         self.problems_label.setWordWrap(True)
@@ -165,15 +308,15 @@ class BatchDialog(QDialog):
         for column in range(1, len(SCAN_COLUMNS)):
             header.setSectionResizeMode(column, QHeaderView.Stretch)
         layout.addWidget(self.scans_table, stretch=1)
+
+        self.select_all_box = QCheckBox("Include all scans")
+        self.select_all_box.setChecked(True)
+        self.select_all_box.toggled.connect(self.on_select_all_toggled)
+        layout.addWidget(self.select_all_box)
         return box
 
     def _build_actions(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        self.select_all_box = QCheckBox("Include all scans")
-        self.select_all_box.setChecked(True)
-        self.select_all_box.toggled.connect(self.on_select_all_toggled)
-        row.addWidget(self.select_all_box)
-
         self.progress_bar = QProgressBar()
         self.progress_bar.setVisible(False)
         row.addWidget(self.progress_bar, stretch=1)
@@ -205,27 +348,24 @@ class BatchDialog(QDialog):
 
     # ============ preset editing ============
     def on_preset_changed(self) -> None:
-        """Load the selected preset into the editor."""
+        """Load the selected preset into the form."""
         preset_path = self.preset_combo.currentData()
-        if preset_path is None:
-            self.discard_plan()
-            return
         try:
-            text = Path(preset_path).read_text(encoding="utf-8")
-        except OSError as exc:
+            preset = {} if preset_path is None else self._preset_store.load(preset_path)
+        except (ValueError, OSError) as exc:
             show_status_error(self.status_label, f"Could not read preset: {exc}")
             return
-        self.preset_edit.blockSignals(True)
-        try:
-            self.preset_edit.setPlainText(text)
-        finally:
-            self.preset_edit.blockSignals(False)
-        self.discard_plan()
+        self._loaded_preset = preset
+        # Drops the "(missing)" entries the previous preset may have added
+        self._fill_step_combos()
+        self.description_label.setText(str(preset.get("description", "")))
+        self.description_label.setVisible("description" in preset)
+        unshown = self._set_form(preset)
+        if unshown:
+            self._set_problems([], warnings=unshown)
 
     def on_save_preset_clicked(self) -> None:
-        plan_dict = self._edited_preset()
-        if plan_dict is None:
-            return
+        plan_dict = self._form_preset()
         name = prompt_preset_name(self, self.preset_combo, "batch_plan")
         if name is None:
             return
@@ -250,17 +390,130 @@ class BatchDialog(QDialog):
             self.status_label.setText(f"Removed preset: {removed_path.name}")
             self.on_preset_changed()
 
-    def _edited_preset(self) -> dict | None:
-        """The plan currently in the editor, or None with the reason shown."""
+    def _fill_step_combos(self) -> None:
+        """List each step's saved presets. A step without any can't be checked."""
+        self._updating = True
         try:
-            data = json.loads(self.preset_edit.toPlainText())
-        except json.JSONDecodeError as exc:
-            self._set_problems([f"Invalid JSON: {exc.msg} (line {exc.lineno})"])
-            return None
-        if not isinstance(data, dict):
-            self._set_problems(["The batch plan must be a JSON object."])
-            return None
-        return data
+            for step, combo in self.step_combos.items():
+                combo.clear()
+                if step == "roi":
+                    combo.addItem("ROIs stored in the scan", userData=ROI_FROM_SCAN)
+                for path in PresetStore(get_user_presets_dir(step)).list_paths():
+                    combo.addItem(path.stem, userData=path.stem)
+                self.step_boxes[step].setEnabled(combo.count() > 0)
+        finally:
+            self._updating = False
+
+    def _set_form(self, preset: dict) -> list[str]:
+        """Show *preset* in the form and return what it could not show."""
+        unshown = []
+        steps = preset.get("steps") or {}
+        frame = preset.get("frame")
+        frame = "spectral_motion" if frame is None else frame
+        is_index = isinstance(frame, int) and not isinstance(frame, bool)
+        measure = preset.get("measure") or {}
+        outputs = preset.get("outputs") or {}
+        hdf5 = outputs.get("hdf5", False)
+
+        self._updating = True
+        try:
+            for step, box in self.step_boxes.items():
+                name = steps.get(step)
+                box.setChecked(name is not None)
+                if name is None:
+                    continue
+                combo = self.step_combos[step]
+                # Kept visible, so Validate names the preset that is missing
+                if combo.findData(name) < 0:
+                    combo.addItem(f"{name} (missing)", userData=name)
+                    box.setEnabled(True)
+                combo.setCurrentIndex(combo.findData(name))
+            unshown += [
+                f"Unknown step '{step}'." for step in steps.keys() - STEP_LABELS.keys()
+            ]
+
+            self.source_combo.setEditText(preset.get("source") or "")
+            if not is_index and frame not in FRAME_SELECTORS:
+                unshown.append(f"Unknown frame {frame!r}, Motion (Spectral) is shown.")
+                frame = "spectral_motion"
+            self.frame_combo.setCurrentIndex(
+                self.frame_combo.findData("index" if is_index else frame)
+            )
+            self.frame_spin.setValue(frame if is_index else 0)
+            self.all_frames_box.setChecked(bool(preset.get("all_frames", False)))
+
+            layers = measure.get("layers", "analysis")
+            if layers not in ("analysis", "all_pa"):
+                unshown.append(f"Unknown measure layers {layers!r}.")
+            self.all_layers_box.setChecked(layers == "all_pa")
+            self.all_channels_box.setChecked(bool(measure.get("all_channels", True)))
+            self.ultrasound_box.setChecked(bool(measure.get("ultrasound", False)))
+
+            self.xlsx_box.setChecked(bool(outputs.get("xlsx", True)))
+            self.overlay_box.setChecked(bool(outputs.get("overlay_png", True)))
+            self.overlay_edit.setText(outputs.get("overlay_layer") or "")
+            hdf5_label = {False: "No", True: "Copy", "in_place": "Into scan files"}.get(
+                hdf5
+            )
+            if hdf5_label is None:
+                unshown.append(f"Unknown HDF5 output {hdf5!r}, No is shown.")
+            self.hdf5_combo.setCurrentText(hdf5_label or "No")
+            self.ipasc_box.setChecked(bool(outputs.get("ipasc", False)))
+        finally:
+            self._updating = False
+        self.on_form_changed()
+        return [f"Preset: {problem}" for problem in unshown]
+
+    def _form_preset(self) -> dict:
+        """The loaded preset with the form's values."""
+        frame = self.frame_combo.currentData()
+        return {
+            **self._loaded_preset,
+            "steps": {
+                step: self.step_combos[step].currentData()
+                for step, box in self.step_boxes.items()
+                if box.isChecked()
+            },
+            "source": self.source_combo.currentText().strip() or None,
+            "frame": self.frame_spin.value() if frame == "index" else frame,
+            "all_frames": self.all_frames_box.isChecked(),
+            "measure": {
+                **(self._loaded_preset.get("measure") or {}),
+                "layers": "all_pa" if self.all_layers_box.isChecked() else "analysis",
+                "all_channels": self.all_channels_box.isChecked(),
+                "ultrasound": self.ultrasound_box.isChecked(),
+            },
+            "outputs": {
+                **(self._loaded_preset.get("outputs") or {}),
+                "xlsx": self.xlsx_box.isChecked(),
+                "hdf5": HDF5_MODES[self.hdf5_combo.currentText()],
+                "ipasc": self.ipasc_box.isChecked(),
+                "overlay_png": self.overlay_box.isChecked(),
+                "overlay_layer": self.overlay_edit.text().strip() or None,
+            },
+        }
+
+    def on_form_changed(self) -> None:
+        """Keep the form consistent, show its JSON and drop the checked plan."""
+        if self._updating:
+            return
+        for step, box in self.step_boxes.items():
+            self.step_combos[step].setEnabled(box.isChecked())
+        # build_plan measures stored ROIs on every frame regardless, so say so
+        roi_from_scan = (
+            self.step_boxes["roi"].isChecked()
+            and self.step_combos["roi"].currentData() == ROI_FROM_SCAN
+        )
+        if roi_from_scan:
+            self.all_frames_box.setChecked(True)
+        self.all_frames_box.setEnabled(not roi_from_scan)
+        measures = self.step_boxes["roi"].isChecked()
+        for box in (self.all_layers_box, self.all_channels_box, self.ultrasound_box):
+            box.setEnabled(measures)
+        self.frame_spin.setEnabled(self.frame_combo.currentData() == "index")
+        self.overlay_edit.setEnabled(self.overlay_box.isChecked())
+        self.json_view.setPlainText(json.dumps(self._form_preset(), indent=2))
+        self.discard_plan()
 
     # ============ plan preview ============
     def on_browse_root(self) -> None:
@@ -285,31 +538,20 @@ class BatchDialog(QDialog):
         self._row_for_key = {}
         self.scans_table.setRowCount(0)
         self.settings_view.setPlainText("")
-        self._set_problems(
-            [
-                "Choose a dataset folder, an output folder and a batch preset, "
-                "then press Validate."
-            ]
+        self.problems_label.setText(
+            "Press Validate to find the scans and check the plan."
         )
+        self.run_button.setEnabled(False)
 
     def refresh_plan(self) -> None:
         """Rebuild the plan from the current inputs and report what is wrong with it."""
-        self._plan = None
-        self._row_for_key = {}
-        self.scans_table.setRowCount(0)
-
+        self.discard_plan()
         root = self.root_edit.text().strip()
         output = self.output_edit.text().strip()
-        if not (root and output and self.preset_edit.toPlainText().strip()):
-            self.settings_view.setPlainText("")
-            self._set_problems(
-                ["Pick a dataset folder, an output folder and a batch preset."]
-            )
+        if not (root and output):
+            self._set_problems(["Pick a dataset folder and an output folder."])
             return
-        batch_preset = self._edited_preset()
-        if batch_preset is None:
-            self.settings_view.setPlainText("")
-            return
+        batch_preset = self._form_preset()
 
         # Discovering a large dataset can take a while, so show a status message and
         # change the cursor.
@@ -324,7 +566,6 @@ class BatchDialog(QDialog):
                 output_dir=Path(output),
             )
         except ValueError as exc:
-            self.settings_view.setPlainText("")
             self._set_problems([str(exc)])
             return
         finally:
@@ -449,8 +690,6 @@ class BatchDialog(QDialog):
                 entry.message,
             )
 
-        self._set_problems([])
-        self.run_button.setEnabled(False)
         aborted = self._runner.aborted
         self.status_label.setText(
             f"{'Aborted' if aborted else 'Finished'}. {report.summary()}. "
@@ -484,34 +723,61 @@ class BatchDialog(QDialog):
     def _set_running(self, running: bool) -> None:
         self._running = running
         self.progress_bar.setVisible(running)
-        self.run_button.setEnabled(not running)
+        # after the run, running again needs a fresh Validate
+        self.run_button.setEnabled(False)
         self.cancel_button.setEnabled(running)
         self.close_button.setEnabled(not running)
         for widget in (
             self.root_edit,
             self.output_edit,
             self.preset_combo,
-            self.preset_edit,
+            self._preset_actions,
+            self.form_box,
             self.validate_button,
             self.select_all_box,
         ):
             widget.setEnabled(not running)
 
-    def closeEvent(self, event) -> None:
+    def showEvent(self, event) -> None:
+        """Re-list the step presets, which may have been saved in the docks while
+        this window was closed.
+        """
+        super().showEvent(event)
+        if self._running or event.spontaneous():
+            return
+        preset = self._form_preset()
+        self._fill_step_combos()
+        self._set_form(preset)
+
+    def reject(self) -> None:
         """Refuse to close mid-run: the runner drives the viewer this window owns."""
         if self._running:
-            event.ignore()
             show_status_error(self.status_label, "Cancel the run before closing.")
             return
-        super().closeEvent(event)
+        super().reject()
 
 
 def _with_browse(edit: QLineEdit, on_browse) -> QWidget:
+    button = QPushButton("Browse…")
+    button.clicked.connect(on_browse)
+    return _row(edit, button)
+
+
+def _row(*widgets: QWidget, fill: bool = True) -> QWidget:
+    """Widgets side by side. With *fill* the first one takes the spare width,
+    otherwise they pack to the left.
+    """
     container = QWidget()
     row = QHBoxLayout(container)
     row.setContentsMargins(0, 0, 0, 0)
-    row.addWidget(edit, stretch=1)
-    button = QPushButton("Browse…")
-    button.clicked.connect(on_browse)
-    row.addWidget(button)
+    for i, widget in enumerate(widgets):
+        row.addWidget(widget, stretch=int(fill and i == 0))
+    if not fill:
+        row.addStretch(1)
     return container
+
+
+def _fixed_width(combo: QComboBox) -> None:
+    """Size *combo* by a fixed text length, so it doesn't expand with long content."""
+    combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+    combo.setMinimumContentsLength(18)

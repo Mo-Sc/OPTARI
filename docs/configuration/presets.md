@@ -119,6 +119,8 @@ Wavelength range, chromophore selection, and derived-parameter options.
 `SPECTRA` entries reference PATATO's reference chromophore spectra (`H2O`, `HbO2`, `Hb`, `ICG`, `Lipid`,
 `Melanin`) for a wavelength range from 700 to 1000nm. (Upcoming: Spectra up to 1300nm)
 
+`"UNMIXING_METHOD"`: `"ls"` (least squares, default) or `"nnls"` for non-negative least squares (see [Unmixing](../user-guide/unmixing.md#negative-concentrations-and-nnls)).
+
 ## Segmentation presets (`presets/segmentation/`)
 
 Which model/class to run, and how to place an ROI from the resulting mask (see
@@ -138,9 +140,9 @@ Which model/class to run, and how to place an ROI from the resulting mask (see
 
 ## Batch presets (`presets/batch/`)
 
-An entire analysis applied to a whole dataset. Unlike the other categories a batch preset holds no processing settings of its own, and isntead it **references** the presets above. See the [Batch Processing](../user-guide/batch-processing.md).
+An entire analysis applied to a whole dataset. Unlike the other categories a batch preset holds no processing settings of its own, and instead it **references** the presets above. See [Batch Processing](../user-guide/batch-processing.md).
 
-Batch presets are edited in their own window (**OPTARI → Batch Processing…**), which shows the JSON, **Save Preset** / **Remove Preset**, and a **Validate** button that checks the plan against the dataset.
+Batch presets are edited through a form in their own window (**OPTARI → Batch Processing…**), with **Save Preset** / **Remove Preset**, and a **Validate** button that checks the plan against the dataset.
 
 ```json title="clinical_muscle_roi.json"
 {

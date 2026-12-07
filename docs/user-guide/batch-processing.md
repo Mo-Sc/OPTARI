@@ -21,7 +21,9 @@ Batch mode runs presets, it does not create them. Set up and save the presets yo
 
 ## The batch preset
 
-A batch preset is a small JSON file in `~/.optari/config/presets/batch` that **names** the presets above rather than copying them. A step is a preset name and nothing else, so every setting has exactly one home and one thing to cite. 5 are included: `clinical_muscle_roi`, `existing_recon_roi`, `from_scan_roi_intensities`, `convert_to_hdf5` and `export_png`.
+The batch window has two columns. On the left you set up the run: the dataset and output folders and a **Batch preset** at the top, then a form below them. Under **Steps**, tick what should run and pick a preset for each step. A step without any saved presets can't be ticked. **Analysis** sets which reconstruction is analysed, the anchor frame and, with an ROI step, what to measure. **Outputs** sets what is written: the measurement table, IPASC files, an overlay PNG, and HDF5 either as copies or into the scan files. Picking a batch preset fills the form, and **Save Preset** stores the preset under a name. On the right, **Validation** shows the checked plan and the scans it found.
+
+Under the hood, a batch preset is a small JSON file in `~/.optari/config/presets/batch` that **names** the presets above rather than copying them. A step is a preset name and nothing else, so every setting has exactly one home and one thing to cite. 5 are included: `clinical_muscle_roi`, `existing_recon_roi`, `from_scan_roi_intensities`, `convert_to_hdf5` and `export_png`.
 
 ```json
 {
@@ -39,10 +41,7 @@ A batch preset is a small JSON file in `~/.optari/config/presets/batch` that **n
 }
 ```
 
-Every key is documented in [Presets](../configuration/presets.md#batch-presets-presetsbatch). In short: `steps` names what runs, `source` picks which reconstruction it runs on, `frame` picks the anchor frame for the overlay/report (`"spectral_motion"`, `"frame_motion"`, `"acquisition_start"` or a number), `all_frames` processes and measures every frame instead, `measure` says how wide to measure, and `outputs` says what to write.
-
-Edit a plan directly in the batch window: the JSON editor shows the selected preset, and **Save Preset** writes it back under a name of your choosing. Pressing **Validate** finds the scans and lists any problems. 
-
+Every key is documented in [Presets](../configuration/presets.md#batch-presets-presetsbatch) and maps to one control in the form: `steps` to **Steps**, `source` to **Reconstruction**, `frame` and `all_frames` to **Anchor frame** and **Every frame**, `measure` to **Measure**, and `outputs` to **Outputs**. The **JSON** tab under **Validation** shows the preset in json format.
 Note that how an ROI is placed (`static` or `auto`) belongs to the **ROI preset**, not the batch plan, so an ROI behaves the same whether you place it from the dock or from a batch run.
 
 !!! tip "Measuring ROIs that come with the scans"
@@ -56,19 +55,17 @@ The `source` key picks it, as a layer-name prefix:
 
 - Leave it `null` alongside a `reconstruction` step to analyse the reconstruction the plan just produced.
 - Set it to something like `"Recon: iThera"` and drop the `reconstruction` step to analyse a reconstruction already stored in each file. That is what the shipped `existing_recon_roi` preset does.
-- Leaving it `null` with no `reconstruction` step falls back to the scan's default OA layer, and the window says so, since that is implicit rather than chosen.
+- Leaving it `null` with no `reconstruction` step falls back to the scan's default OA layer.
 
 With `measure.layers` at its default `"analysis"`, the table holds that reconstruction and what this run unmixed from it. Set it to `"all_pa"` to measure every OA layer in the scan instead, including reconstructions the plan did not make.
 
 ## Running
 
 1. Pick the **dataset folder**. Any folder containing `Scan_*` entries counts as a study, so both `dataset/Study_1/Scan_1.hdf5` trees and a single flat folder of scans work.
-2. Pick an **empty output folder**. Batch mode refuses to start if it already holds results from an earlier run.
-3. Pick the **batch preset**.
+2. Pick an **empty output folder**. Batch mode refuses to start if it already holds results from an earlier run, or if it lies inside the dataset folder while the plan exports scans.
+3. Pick a **batch preset** or set up the form, then press **Validate**.
 
-The window then shows the resolved analysis plan and every scan it found. Anything that would make the run fail is listed before it starts, and **Run** stays disabled until the list is empty. Checks made up front include missing presets, an unknown segmentation model, an ROI whose `tissue_class` the chosen model never produces, unknown chromophores.
-
-Uncheck individual scans to leave them out. During the run each row gets a live status, and the viewer works through the dataset visibly. Leave it alone while it runs; **Cancel** stops after the current step.
+The **Resolved plan** tab then compiles the plan, and the table below lists every scan found. Uncheck individual scans to leave them out, or use **Include all scans** below the table to toggle them all. During the run each row gets a live status, and the viewer works through the dataset visibly. Leave it alone while it runs. **Cancel** stops after the current step.
 
 When the run ends a summary dialog appears, listing any failures, and the per-scan statuses stay on screen so you can read them in place. Change the output folder to plan another run.
 
@@ -98,10 +95,10 @@ To retry only the failures, sort `batch_report.xlsx` by `status`, then run the s
     A plan with no steps and `hdf5` or `ipasc` enabled is a pure format converter: it reads each vendor scan and writes it out again, with no analysis at all. That is what the shipped `convert_to_hdf5` preset does; switch on `ipasc` instead (or as well) for the interoperable format.
 
 !!! tip "Quick visual overview of a dataset"
-    The included `export_png` preset shows the default PA layer over the ultrasound on each scan's frame with the least frame-to-frame motion, which is a fast way to look through a whole study before analysing it. Set `source` to pick another stored reconstruction, or `frame` to another selector.
+    The included `export_png` preset shows the default OA layer over the ultrasound on each scan's frame with the least frame-to-frame motion, which is a fast way to look through a whole study before analysing it. Set `source` to pick another stored reconstruction, or `frame` to another selector.
 
 !!! warning "Saving into the scan files"
-    With `"hdf5": "in_place"` a run adds its reconstructions, unmixed layers and ROIs to the existing OPTARI HDF5 files instead of writing copies.
+    With `"hdf5": "in_place"` (**HDF5 ▸ Into scan files** in the form) a run adds its reconstructions, unmixed layers and ROIs to the existing OPTARI HDF5 files instead of writing copies.
 
 !!! note "Raw time series (IPASC) datasets"
     An IPASC file holds the raw acoustic signal and no ultrasound, so on such a dataset a plan needs a `reconstruction` step before anything can be measured, and cannot run `segmentation` (that needs ultrasound). Motion-based `frame` selection (see [Frame Quality Control](frame-quality-control.md)) also needs ultrasound and falls back to frame 0; give a frame number instead.

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from patato.io.attribute_tags import ReconAttributeTags, UnmixingAttributeTags
 from patato.unmixing.spectra import SPECTRA_NAMES
+from patato.unmixing.unmixer import SpectralUnmixer
 
 from optari.config.config import FRAME_SELECTORS
 from optari.io.discovery import ScanInfo, discover_studies
@@ -113,7 +114,7 @@ class BatchPlan:
     # Measure the scan's own ROIs instead of placing one, each on its own frames.
     roi_from_scan: bool = False
     # Layer-name prefix picking the reconstruction everything downstream runs on.
-    # None means the reconstruction step's own output, or the scan's default PA layer.
+    # None means the reconstruction step's own output, or the scan's default OA layer.
     source: str | None = None
     frame: int | str = "spectral_motion"
     measure: MeasureScope = field(default_factory=MeasureScope)
@@ -138,6 +139,13 @@ class BatchPlan:
     def measures(self) -> bool:
         """Whether this plan measures ROIs at all."""
         return self.roi is not None or self.roi_from_scan
+
+    @property
+    def needs_source(self) -> bool:
+        """Whether the run analyses a reconstruction: unmixes it, measures on it or
+        shows it in the overlay. A pure export does not need one.
+        """
+        return self.unmixing is not None or self.measures or self.outputs.overlay_png
 
     @property
     def roi_placement(self) -> str:
@@ -239,6 +247,8 @@ def build_plan(*, root: Path, batch_preset: dict, output_dir: Path) -> BatchPlan
     :func:`validate_plan` instead, so the dialog can list them together.
     """
     root = Path(root)
+    if not root.is_dir():
+        raise ValueError(f"Dataset folder does not exist: {root}")
     steps = batch_preset.get("steps") or {}
     if not isinstance(steps, dict):
         raise ValueError("Batch preset 'steps' must be an object.")
@@ -310,11 +320,17 @@ def validate_plan(plan: BatchPlan) -> list[str]:
     if not plan.jobs:
         problems.append("No scans found in this folder or the folders below it.")
     outputs = plan.outputs
-    if not plan.step_names and not (
-        outputs.hdf5 or outputs.hdf5_in_place or outputs.ipasc or outputs.overlay_png
+    # The report is always written, but holds no results
+    if not (
+        (outputs.xlsx and plan.measures)
+        or outputs.hdf5
+        or outputs.hdf5_in_place
+        or outputs.ipasc
+        or outputs.overlay_png
     ):
         problems.append(
-            "The plan has no analysis steps and no output, so it would do nothing."
+            "The plan has no output that would keep its results. Switch on an "
+            "output, or add an ROI step for the measurement table."
         )
     keys = Counter(job.key for job in plan.jobs)
     clashes = sorted(key for key, count in keys.items() if count > 1)
@@ -324,13 +340,6 @@ def validate_plan(plan: BatchPlan) -> list[str]:
             f"Scans would share output names: {', '.join(clashes)}. Rename a "
             "folder so each study path is unique."
         )
-    if plan.outputs.hdf5_in_place:
-        others = [job for job in plan.jobs if job.scan_info.kind != "hdf5"]
-        if others:
-            problems.append(
-                f"Saving into the scan files needs HDF5 scans, but {len(others)} "
-                f"scan(s) are not, e.g. {others[0].scan_path}."
-            )
 
     problems += _validate_reconstruction(plan)
     problems += _validate_segmentation(plan)
@@ -340,15 +349,53 @@ def validate_plan(plan: BatchPlan) -> list[str]:
 
 
 def plan_warnings(plan: BatchPlan) -> list[str]:
-    """Things worth saying out loud that are not reasons to refuse the run."""
-    if plan.source or plan.reconstruction is not None:
-        return []
-    if plan.unmixing is None and not plan.measures:
-        return []
-    return [
-        "No reconstruction step and no 'source', so the scan's default PA layer will "
-        "be analysed. Set 'source' to a layer-name prefix to choose deliberately."
-    ]
+    """warnings, but dont refuse run."""
+    warnings = []
+    # An overlay-only preview may show the default layer without being told to
+    analyses = plan.unmixing is not None or plan.measures
+    if analyses and not plan.source and plan.reconstruction is None:
+        warnings.append(
+            "No reconstruction step and no reconstruction picked under Analysis, so "
+            "each scan's default OA layer will be analysed."
+        )
+    if plan.source and plan.reconstruction is not None and plan.needs_source:
+        warnings.append(
+            f"The plan reconstructs, but analyses the layer starting with "
+            f"'{plan.source}'. Clear the reconstruction under Analysis to analyse the "
+            "new one."
+        )
+    if plan.measures and not plan.outputs.xlsx:
+        warnings.append("The ROI is measured, but the measurement table is off.")
+    if plan.outputs.xlsx and not plan.measures:
+        warnings.append(
+            "The measurement table is on, but without an ROI step it stays empty."
+        )
+
+    if plan.outputs.hdf5_in_place:
+        others = [job for job in plan.jobs if job.scan_info.kind != "hdf5"]
+        if others:
+            warnings.append(
+                f"{len(others)} scan(s), e.g. {others[0].scan_path.name}, are not "
+                "OPTARI HDF5 scans and will fail saving into the scan files."
+            )
+
+    # Raw IPASC time series hold neither ultrasound nor images until reconstructed
+    ipasc = [job for job in plan.jobs if job.scan_info.kind == "ipasc"]
+    if not ipasc:
+        return warnings
+    example = f"{len(ipasc)} raw IPASC scan(s), e.g. {ipasc[0].scan_path.name},"
+    if plan.segmentation is not None:
+        warnings.append(f"{example} have no ultrasound and will fail segmentation.")
+    if plan.needs_source and plan.reconstruction is None:
+        warnings.append(
+            f"{example} hold no reconstruction and will fail without a "
+            "reconstruction step."
+        )
+    if plan.frame in ("spectral_motion", "frame_motion"):
+        warnings.append(
+            f"{example} have no ultrasound to score motion on and use frame 0."
+        )
+    return warnings
 
 
 def _validate_reconstruction(plan: BatchPlan) -> list[str]:
@@ -420,6 +467,12 @@ def _validate_unmixing(plan: BatchPlan) -> list[str]:
     unknown = [c for c in chromophores if c not in SPECTRA_NAMES]
     if unknown:
         return [f"Unknown chromophore(s): {', '.join(unknown)}."]
+    method = plan.unmixing.get(UnmixingAttributeTags.UNMIXING_METHOD, "ls")
+    if method not in SpectralUnmixer.METHODS:
+        return [
+            f"Unknown unmixing method '{method}', "
+            f"use one of {', '.join(SpectralUnmixer.METHODS)}."
+        ]
     return []
 
 
@@ -427,6 +480,15 @@ def _validate_output_dir(plan: BatchPlan) -> list[str]:
     output_dir = plan.output_dir
     if not output_dir.is_dir():
         return [f"Output folder does not exist: {output_dir}"]
+    # Exported scans inside the dataset would be found as scans by the next run
+    roots = {job.dataset_root.resolve() for job in plan.jobs}
+    if (plan.outputs.hdf5 or plan.outputs.ipasc) and any(
+        output_dir.resolve().is_relative_to(root) for root in roots
+    ):
+        return [
+            "The output folder is inside the dataset folder, so the exported scans "
+            "would be picked up as scans next time. Pick a folder outside it."
+        ]
     # Refusing beats overwriting: a previous run's table is somebody's analysis.
     existing = [
         path.name
@@ -452,7 +514,7 @@ def describe_plan(plan: BatchPlan) -> str:
     lines = [
         f"Scans:      {len(plan.jobs)} in {len({job.study_path for job in plan.jobs})} study folder(s)",
         f"Steps:      {' -> '.join(plan.step_names) or 'none'}",
-        f"Frame:      {plan.frame}",
+        f"Frame:      {FRAME_SELECTORS.get(plan.frame, plan.frame)}",
     ]
     if plan.reconstruction is not None:
         lines.append(
@@ -472,19 +534,19 @@ def describe_plan(plan: BatchPlan) -> str:
     if plan.roi_from_scan:
         lines.append("ROI:        the scan's own, each on the frames it is drawn on")
 
-    # Nothing is analysed or measured without an ROI, so saying how would be noise.
-    if plan.measures:
+    # A pure export analyses nothing, so no naming a layer is needed
+    if plan.needs_source:
         if plan.source:
             source = f"layer starting with '{plan.source}'"
         elif plan.reconstruction is not None:
             source = "the reconstruction produced by this plan"
         else:
-            source = "the scan's default PA layer"
+            source = "the scan's default OA layer"
         lines.append(f"Analyse:    {source}")
-
+    if plan.measures:
         scope = plan.measure
         layers = (
-            "every PA layer in the scan"
+            "every OA layer in the scan"
             if scope.all_layers
             else "that layer and what is unmixed from it"
         )
@@ -502,11 +564,11 @@ def describe_plan(plan: BatchPlan) -> str:
     wanted = [
         name
         for name, on in (
-            ("xlsx", plan.outputs.xlsx),
-            ("hdf5", plan.outputs.hdf5),
-            ("hdf5 (into the scan files)", plan.outputs.hdf5_in_place),
-            ("ipasc", plan.outputs.ipasc),
-            ("overlay png", plan.outputs.overlay_png),
+            ("measurement table", plan.outputs.xlsx),
+            ("HDF5 copy", plan.outputs.hdf5),
+            ("HDF5 into the scan files", plan.outputs.hdf5_in_place),
+            ("IPASC", plan.outputs.ipasc),
+            ("overlay PNG", plan.outputs.overlay_png),
         )
         if on
     ]
