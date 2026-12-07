@@ -164,19 +164,23 @@ class RoiController(TaskControllerBase):
     def expand_current_projection_to_all_frames(
         self,
         verts_for_frame: Callable[[int, np.ndarray], np.ndarray | None] | None = None,
-    ) -> None:
+    ) -> list[int]:
         """Duplicate the last-placed ROI onto every other frame, as one group, and keep
         it selected. *verts_for_frame* as in `RoiStore.expand_last_to_all_frames`.
+        Returns the frames it skipped.
         """
         self.sync_records_from_shapes()
         if not self.store.projection_ids:
-            return
+            return []
         source_id = self.store.projection_ids[-1]
-        self.store.expand_last_to_all_frames(self._n_frames(), verts_for_frame)
+        skipped = self.store.expand_last_to_all_frames(
+            self._n_frames(), verts_for_frame
+        )
         self.project_current_frame()
         self.optari_controller.shapes_layer.selected_data = {
             self.store.projection_ids.index(source_id)
         }
+        return skipped
 
     def project_current_frame(self) -> None:
         """Write the current frame's ROI records into the Shapes layer.
@@ -919,7 +923,7 @@ class RoiController(TaskControllerBase):
             return
 
         try:
-            self.place_preset(
+            skipped = self.place_preset(
                 preset,
                 placement=str(annotation.roi_placement_mode_combo.currentData()),
                 all_frames=annotation.all_frames_radio.isChecked(),
@@ -928,16 +932,25 @@ class RoiController(TaskControllerBase):
             annotation.roi_presets_description_label.setText(
                 f"Could not place ROI preset: {exc}"
             )
+            return
+        if skipped:
+            annotation.roi_presets_description_label.setText(
+                f"No ROI on {len(skipped)} frame(s), where "
+                f"'{preset.geometry.tissue_class}' is missing or the ROI does not "
+                f"fit: {', '.join(map(str, skipped))}"
+            )
 
     def place_preset(
         self, preset: RoiPreset, *, placement: str, all_frames: bool
-    ) -> None:
+    ) -> list[int]:
         """Place *preset* on the current frame, and across every frame if asked.
 
         Auto placement re-anchors onto each frame's own segmentation when expanding,
         so every frame gets an ROI that belongs to it. The dock and a batch run both
         come through here, which is what makes "measure all frames" mean the same thing
-        in both. Raises ValueError with a user-facing message when placement fails.
+        in both. Returns the frames auto placement found no tissue on, so the caller
+        can say so instead of measuring fewer frames silently. Raises ValueError with a
+        user-facing message when placement fails.
         """
         target_fov = self.optari_controller.scan_fov
         if target_fov is None:
@@ -948,7 +961,7 @@ class RoiController(TaskControllerBase):
             )
             if all_frames:
                 self.expand_current_projection_to_all_frames()
-            return
+            return []
 
         mask = self.optari_controller.segmentation_ctrl.active_seg_mask_2d()
         if mask is None:
@@ -967,16 +980,17 @@ class RoiController(TaskControllerBase):
         self.add_shape(
             verts, preset.geometry.kind, preset.geometry.tissue_class.strip()
         )
-        if all_frames:
-            self.expand_current_projection_to_all_frames(
-                per_frame_auto_resolver(
-                    np.asarray(seg_layer.data),
-                    class_id,
-                    preset.top_margin_mm,
-                    scale,
-                    translate,
-                )
+        if not all_frames:
+            return []
+        return self.expand_current_projection_to_all_frames(
+            per_frame_auto_resolver(
+                np.asarray(seg_layer.data),
+                class_id,
+                preset.top_margin_mm,
+                scale,
+                translate,
             )
+        )
 
     def on_roi_preset_item_selected(self, item, previous=None) -> None:
         """Preselect the placement for *item*'s preset, and show its description and

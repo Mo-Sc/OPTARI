@@ -134,16 +134,17 @@ class RoiStore:
         self,
         n_frames: int,
         verts_for_frame: Callable[[int, np.ndarray], np.ndarray | None] | None = None,
-    ) -> None:
+    ) -> list[int]:
         """Duplicate the last projected ROI onto every other frame, as one group.
 
         `verts_for_frame(frame_id, source_verts)` lets a caller resolve each
         frame's own geometry instead of reusing `source_verts` unchanged e.g.
         auto-placement re-anchoring to that frame's own segmentation mask.
-        Returning None skips that frame entirely
+        Returning None skips that frame entirely. Returns the skipped frames.
         """
         if not self.projection_ids:
-            return
+            return []
+        skipped = []
         source = self.records[self.projection_ids[-1]]
         resolve = verts_for_frame or (lambda frame_id, verts: verts)
         for frame_id in range(n_frames):
@@ -151,6 +152,7 @@ class RoiStore:
                 continue
             verts = resolve(frame_id, source.verts)
             if verts is None:
+                skipped.append(frame_id)
                 continue
             record = RoiRecord(
                 roi_id=self.new_roi_id(),
@@ -163,3 +165,4 @@ class RoiStore:
                 roi_group_uid=source.roi_group_uid,
             )
             self.records[record.roi_id] = record
+        return skipped

@@ -206,7 +206,7 @@ The anchor frame: where a `static` ROI's shape is drawn, and which frame the ove
 
 ### `all_frames`
 
-`false` (default) runs every step and the measurement on the `frame` above only. `true` runs reconstruction, segmentation, unmixing and measurement on every frame. The ROI is placed on each frame (re-anchored per frame for `auto` placement) and measured there. `frame` still picks the overlay/report anchor. `"roi": "from_scan"` always implies `true`.
+`false` (default) runs every step and the measurement on the `frame` above only. `true` runs reconstruction, segmentation, unmixing and measurement on every frame. The ROI is placed on each frame (re-anchored per frame for `auto` placement) and measured there. A frame where `auto` placement finds no tissue gets no ROI and no rows, and is listed in the report's `frames_without_roi` column. `frame` still picks the overlay/report anchor. `"roi": "from_scan"` always implies `true`.
 
 ### `measure`
 

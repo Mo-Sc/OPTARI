@@ -220,7 +220,7 @@ class BatchRunner:
             self.report.start(job)
             self._on_progress(job, "running")
             try:
-                yield from self._run_job(job)
+                skipped = yield from self._run_job(job)
             except BatchStepError as exc:
                 logger.warning("scan %s failed at %s: %s", job.scan_path, exc.step, exc)
                 self.report.fail(job, str(exc), step=exc.step)
@@ -238,7 +238,9 @@ class BatchRunner:
                 continue
 
             self.report.succeed(job)
-            self._on_progress(job, "ok")
+            self._on_progress(
+                job, f"ok, no ROI on {len(skipped)} frame(s)" if skipped else "ok"
+            )
 
     def _run_job(self, job: BatchJob):
         """One scan, in a fixed order: load, go to the plan's frame, reconstruct,
@@ -246,7 +248,7 @@ class BatchRunner:
 
         Each step works on the layers the previous one made. Heavy steps are yielded to
         run in a worker, and a refusal or failure raises ``BatchStepError`` naming the
-        step.
+        step. Returns the frames auto placement left without an ROI.
         """
         controller = self.controller
         if not controller.scan_ctrl.load_scan(job.scan_path, job.scan_info):
@@ -314,14 +316,25 @@ class BatchRunner:
             )
             controller.unmixing_ctrl.publish(result, params)
 
+        skipped = []
         if self.plan.roi is not None:
-            _guard(
+            skipped = _guard(
                 "roi",
                 controller.roi_ctrl.place_preset,
                 self.plan.roi,
                 placement=self.plan.roi.placement,
                 all_frames=self.plan.measure.all_frames,
             )
+        if skipped:
+            # Frames where the segmentation lost the tissue class or the ROI didn't
+            # fit. 
+            logger.warning(
+                "%s: no ROI on %d frame(s): %s",
+                job.scan_path.name,
+                len(skipped),
+                skipped,
+            )
+            self.report.note(job, frames_without_roi=", ".join(map(str, skipped)))
         if self.plan.measures:
             rows = self._measure(source_layer)
             if not rows.empty:
@@ -329,6 +342,7 @@ class BatchRunner:
             self.report.note(job, n_rows=len(rows))
 
         yield from self._write_outputs(job, frame_idx, source_layer)
+        return skipped
 
     # ============ per-scan work ============
     def _select_source_layer(self, produced_recon: str | None) -> Image:

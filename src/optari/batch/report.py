@@ -34,6 +34,7 @@ REPORT_COLUMNS = [
     "source_layer",
     "analysis_frame",
     "n_rows",
+    "frames_without_roi",
     "duration_s",
     "hdf5_path",
     "ipasc_path",
@@ -58,6 +59,8 @@ class _Entry:
     source_layer: str = ""
     analysis_frame: int | None = None
     n_rows: int = 0
+    # Frames auto placement skipped, as "3, 7, 12": measured on fewer frames than asked
+    frames_without_roi: str = ""
     hdf5_path: str = ""
     ipasc_path: str = ""
     overlay_path: str = ""
