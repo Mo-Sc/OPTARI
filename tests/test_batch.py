@@ -67,7 +67,7 @@ def test_shipped_presets_resolve_against_the_dataset(tmp_path):
         hdf5=False,
         ipasc=False,
         overlay_png=True,
-        overlay_layer=None,
+        overlay_layer="US",
     )
     assert plan.table_path == tmp_path / "batch_roi_table.xlsx"
 
@@ -271,10 +271,11 @@ def test_source_and_overlay_layer_selection(tmp_path):
         name="sO2: Reference Backprojection_F15",
         metadata={"type": "pa", "source_layer": ours.name},
     )
-    viewer.add_image(np.zeros((1, 1, 2, 2)), name="US", metadata={"type": "us"})
+    us = viewer.add_image(np.zeros((1, 1, 2, 2)), name="US", metadata={"type": "us"})
     controller = SimpleNamespace(
         viewer=viewer,
         active_image_layer=vendor,
+        active_us_layer=us,
         resolve_active_image_layer=lambda: None,
     )
 
@@ -303,6 +304,8 @@ def test_source_and_overlay_layer_selection(tmp_path):
     )  # the most derived layer of this run's chain
     plan.outputs = OutputSpec(overlay_layer="Unmixed")
     assert runner._overlay_layer(ours) is unmixed
+    plan.outputs = OutputSpec(overlay_layer="US")
+    assert runner._overlay_layer(ours) is us
     plan.outputs = OutputSpec(overlay_layer="THb")
     with pytest.raises(BatchStepError, match="no layer starting with 'THb'"):
         runner._overlay_layer(ours)

@@ -327,7 +327,7 @@ class BatchRunner:
             )
         if skipped:
             # Frames where the segmentation lost the tissue class or the ROI didn't
-            # fit. 
+            # fit.
             logger.warning(
                 "%s: no ROI on %d frame(s): %s",
                 job.scan_path.name,
@@ -514,12 +514,15 @@ class BatchRunner:
 
         Restricted to this run's own analysis chain, so the picture matches the numbers.
         Unmixing publishes Unmixed, THb, sO2 in that order, so "last" is the most
-        derived layer the run made.
+        derived layer the run made. The ultrasound can be named as well, which shows
+        the ROI on the anatomy without any PA colour on top.
         """
-        candidates = self._analysis_layers(source_layer)
+        analysis = self._analysis_layers(source_layer)
         wanted = self.plan.outputs.overlay_layer
         if not wanted:
-            return candidates[-1]
+            return analysis[-1]
+        us_layer = self.controller.active_us_layer
+        candidates = analysis + ([us_layer] if us_layer is not None else [])
         match = next((l for l in candidates if l.name.startswith(wanted)), None)
         if match is None:
             names = ", ".join(l.name for l in candidates)

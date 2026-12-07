@@ -37,7 +37,7 @@ Under the hood, a batch preset is a small JSON file in `~/.optari/config/presets
   "frame": "spectral_motion",
   "all_frames": false,
   "measure": {"layers": "analysis", "all_channels": true},
-  "outputs": {"xlsx": true, "hdf5": false, "overlay_png": true, "overlay_layer": null}
+  "outputs": {"xlsx": true, "hdf5": false, "overlay_png": true, "overlay_layer": "US"}
 }
 ```
 

@@ -17,6 +17,6 @@
     "xlsx": true,
     "hdf5": false,
     "overlay_png": true,
-    "overlay_layer": null
+    "overlay_layer": "US"
   }
 }
