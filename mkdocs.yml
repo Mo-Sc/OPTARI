@@ -95,6 +95,7 @@ nav:
       - Overview: configuration/index.md
       - Configuration Schema: configuration/configuration-schema.md
       - Presets: configuration/presets.md
+      - Negative Values & Low Signal: configuration/negative-values.md
       - Segmentation Models: configuration/segmentation-models.md
   - Developer Guide:
       - Architecture: developer-guide/architecture.md

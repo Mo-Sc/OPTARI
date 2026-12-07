@@ -119,7 +119,7 @@ Wavelength range, chromophore selection, and derived-parameter options.
 `SPECTRA` entries reference PATATO's reference chromophore spectra (`H2O`, `HbO2`, `Hb`, `ICG`, `Lipid`,
 `Melanin`) for a wavelength range from 700 to 1000nm. (Upcoming: Spectra up to 1300nm)
 
-`"UNMIXING_METHOD"`: `"ls"` (least squares, default) or `"nnls"` for non-negative least squares (see [Unmixing](../user-guide/unmixing.md#negative-concentrations-and-nnls)).
+`"UNMIXING_METHOD"`: `"ls"` (least squares, default) or `"nnls"` for non-negative least squares (see [Negative Values and Low Signal](negative-values.md#why-these-defaults)).
 
 ## Segmentation presets (`presets/segmentation/`)
 
@@ -189,7 +189,7 @@ A layer-name **prefix** picking the one reconstruction the run analyses. One bat
 | Value | Meaning |
 | --- | --- |
 | `null` with a `reconstruction` step | The reconstruction this plan just produced. |
-| `null` with no `reconstruction` step | The scan's default OA layer (see `DEFAULT_PA_LAYER`). Flagged as a warning, since it is implicit. |
+| `null` with no `reconstruction` step | The scan's default OA layer (see `DEFAULT_PA_LAYER`). Flagged as a warning when the plan unmixes or measures.
 | `"Recon: iThera"` | The layer whose name starts with this. A scan without one fails and the run continues. |
 
 ### `frame`

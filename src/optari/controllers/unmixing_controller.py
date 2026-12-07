@@ -113,6 +113,7 @@ class UnmixParams:
     suffix: str = ""
     generate_thb: bool = False
     generate_so2: bool = False
+    method: str = "ls"    # "ls" or "nnls"
     current_frame_id: int | None = None
 
     @property
@@ -122,16 +123,18 @@ class UnmixParams:
 
     @property
     def name_stem(self) -> str:
-        """Base name for output layers, derived from the source recon layer, suffix and
-        frame.
+        """Base name for output layers, derived from the source recon layer, method,
+        suffix and frame.
         """
         source_name = self.source_layer_name.replace("Recon: ", "")
+        # NNLS layers get their own name so they don't replace an LS run of the same setup.
+        method_part = "_NNLS" if self.method == "nnls" else ""
         suffix_part = f"_{self.suffix}" if self.suffix else ""
         # Encode the acquisition-frame index when only a single frame is unmixed.
         frame_part = (
             f"_F{self.current_frame_id}" if self.current_frame_id is not None else ""
         )
-        return f"{source_name}{suffix_part}{frame_part}"
+        return f"{source_name}{method_part}{suffix_part}{frame_part}"
 
     @property
     def settings(self) -> dict:
@@ -148,6 +151,7 @@ class UnmixParams:
             "frames": self.output_frames,
             "generate_thb": self.generate_thb,
             "generate_so2": self.generate_so2,
+            "method": self.method,
         }
 
     @classmethod
@@ -161,6 +165,7 @@ class UnmixParams:
         suffix: str = "",
         generate_thb: bool = False,
         generate_so2: bool = False,
+        method: str = "ls",
         frame_id: int | None = None,
     ) -> UnmixParams:
         """Resolve an unmixing setup against the active reconstruction layer.
@@ -178,6 +183,11 @@ class UnmixParams:
         if not chromophores:
             raise ValueError("Select at least one chromophore.")
         validate_unmixing_spectra(wavelengths, chromophores)
+        if method not in pat.SpectralUnmixer.METHODS:
+            raise ValueError(
+                f"Unknown unmixing method {method!r}, "
+                f"use one of {', '.join(pat.SpectralUnmixer.METHODS)}."
+            )
 
         frame_numbers = list(
             active_layer.metadata.get("frames") or range(recon.shape[0])
@@ -211,6 +221,7 @@ class UnmixParams:
             suffix=suffix.strip(),
             generate_thb=bool(generate_thb),
             generate_so2=bool(generate_so2),
+            method=method,
             current_frame_id=frame_id,
         )
 
@@ -240,6 +251,7 @@ class UnmixParams:
             and bool(preset.get(UnmixingAttributeTags.COMPUTE_THB, True)),
             generate_so2=hb_pair
             and bool(preset.get(UnmixingAttributeTags.COMPUTE_SO2, True)),
+            method=str(preset.get(UnmixingAttributeTags.UNMIXING_METHOD, "ls")),
             frame_id=frame_id,
         )
 
@@ -301,6 +313,7 @@ def unmix_frames(
     generate_thb: bool,
     generate_so2: bool,
     chunk_frames: int,
+    method: str = "ls",
 ) -> Generator[
     None,
     None,
@@ -315,6 +328,7 @@ def unmix_frames(
         chromophores=chromophores,
         wavelengths=np.array(wavelengths, dtype=float),
         algorithm_id=suffix,
+        method=method,
     )
     thb_calc = pat.THbCalculator(algorithm_id=suffix) if generate_thb else None
     so2_calc = (
@@ -445,6 +459,9 @@ class UnmixingController(TaskControllerBase):
             UnmixingAttributeTags.COMPUTE_THB: dock.generate_thb_checkbox.isChecked(),
             UnmixingAttributeTags.COMPUTE_SO2: dock.generate_so2_checkbox.isChecked(),
             UnmixingAttributeTags.SUFFIX: dock.suffix_edit.text().strip(),
+            UnmixingAttributeTags.UNMIXING_METHOD: (
+                "nnls" if dock.non_negative_checkbox.isChecked() else "ls"
+            ),
         }
 
     def on_active_layers_changed(self) -> None:
@@ -516,6 +533,7 @@ class UnmixingController(TaskControllerBase):
         compute_so2 = settings.get(UnmixingAttributeTags.COMPUTE_SO2, True)
         compute_thb = settings.get(UnmixingAttributeTags.COMPUTE_THB, True)
         suffix = str(settings.get(UnmixingAttributeTags.SUFFIX, ""))
+        method = settings.get(UnmixingAttributeTags.UNMIXING_METHOD, "ls")
 
         dock.resolution_reduction_factor.setValue(max(1, reduce_factor))
         dock.suffix_edit.setText(suffix)
@@ -526,6 +544,7 @@ class UnmixingController(TaskControllerBase):
         )
         dock.generate_so2_checkbox.setChecked(bool(compute_so2))
         dock.generate_thb_checkbox.setChecked(bool(compute_thb))
+        dock.non_negative_checkbox.setChecked(method == "nnls")
         self.on_chromophores_changed()
 
     def on_chromophores_changed(self) -> None:
@@ -559,6 +578,7 @@ class UnmixingController(TaskControllerBase):
             suffix=dock.suffix_edit.text(),
             generate_thb=dock.generate_thb_checkbox.isChecked(),
             generate_so2=dock.generate_so2_checkbox.isChecked(),
+            method="nnls" if dock.non_negative_checkbox.isChecked() else "ls",
             frame_id=frame_id,
         )
 
@@ -566,8 +586,9 @@ class UnmixingController(TaskControllerBase):
         """Return the work to run for *params*."""
         n_chunks = ceil(len(params.output_frames) / UNMIXING_CHUNK_FRAMES)
         logger.info(
-            "running unmixing for %s with %s wavelength(s), %s chromophore(s), reduce=%s, "
-            "in %s chunk(s) of %s",
+            "running %s unmixing for %s with %s wavelength(s), %s chromophore(s), "
+            "reduce=%s, in %s chunk(s) of %s",
+            params.method,
             params.source_layer_name,
             len(params.wavelengths),
             len(params.chromophores),
@@ -587,6 +608,7 @@ class UnmixingController(TaskControllerBase):
                 params.generate_thb,
                 params.generate_so2,
                 UNMIXING_CHUNK_FRAMES,
+                params.method,
             ),
             total=n_chunks,
             desc="Unmixing",

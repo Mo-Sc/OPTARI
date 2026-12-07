@@ -74,7 +74,7 @@ computed:
 - **ROI Clipping** — clamp values to a min/max range.
 - **ROI Exclusion** — drop out-of-range pixels entirely before computing statistics.
 
-Setting values here automatically updates the entries in the Live Analysis table. With both boxes unchecked, pixel values are used unchanged. [Batch runs](batch-processing.md) never apply this filter, so their results depend on the plan alone.
+Setting values here automatically updates the entries in the Live Analysis table. With both boxes unchecked, pixel values are used unchanged. NaN pixels (e.g. blanked sO₂) are ignored by every statistic and counted by `n_valid`, see [Negative Values and Low Signal](../configuration/negative-values.md).
 
 Every saved measurement records the filter it was computed with in the `intensity_filter` (`none`, `clip` or `exclude`), `filter_min` and `filter_max` columns. They are always part of the exported table and can be shown in the app via [Settings ▸ ROI Table](../configuration/configuration-schema.md#annotation).
 

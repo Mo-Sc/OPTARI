@@ -123,6 +123,8 @@ FEATURE_REGISTRY: dict[str, FeatureSpec] = {
     "max": FeatureSpec(float, lambda c: _nan_stat(c.vals, np.nanmax)),
     "snr": FeatureSpec(float, lambda c: _nan_stat(c.vals, _snr)),
     "n_pixels": FeatureSpec(int, lambda c: int(c.vals.size)),
+    # Pixels the statistics actually used: n_pixels minus NaN
+    "n_valid": FeatureSpec(int, lambda c: int(np.count_nonzero(~np.isnan(c.vals)))),
     "size_mm": FeatureSpec(float, _size_mm),
     # How vals was filtered, so a saved number can be traced to its filter setting.
     "intensity_filter": FeatureSpec(str, lambda c: c.clamp.label),

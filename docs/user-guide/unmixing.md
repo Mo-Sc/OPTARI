@@ -14,6 +14,8 @@ OPTARI can unmix OA scans recorded at different wavelengths into chromophore con
 
 **(2)** Optional: enable derived parameters: **SO₂** (oxygen saturation) and **THb** (total hemoglobin).
 
+Optional: enable **Non-negative unmixing (NNLS)** to constrain all concentrations to zero or above (see [Negative Values and Low Signal](../configuration/negative-values.md#why-these-defaults)).
+
 **(3)** Optional: Set a **resolution reduction factor**. This will combine multiple pixels in the underlying reconstruction into one by taking their mean. This can also be used as a simple form of motion correction.
 
 **(4)** Optional: add a **Layer Suffix**. This adds a custom string at the end of the default name that is given to the newly created unmixed layer.

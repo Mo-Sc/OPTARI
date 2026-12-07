@@ -45,6 +45,7 @@ class UnmixingDock:
     all_frames_radio: QRadioButton
     generate_thb_checkbox: QCheckBox
     generate_so2_checkbox: QCheckBox
+    non_negative_checkbox: QCheckBox
     resolution_reduction_factor: QSpinBox
     suffix_edit: QLineEdit
     run_button: QPushButton
@@ -107,6 +108,12 @@ def create_unmixing_dock() -> UnmixingDock:
         "Adds an oxygen-saturation layer (requires Hb and HbO2 both selected above)"
     )
 
+    non_negative_checkbox = QCheckBox("Non-negative unmixing (NNLS)")
+    non_negative_checkbox.setChecked(False)
+    non_negative_checkbox.setToolTip(
+        "Constrains chromophore estimates to >= 0."
+    )
+
     resolution_reduction_factor = QSpinBox()
     resolution_reduction_factor.setMinimum(1)
     resolution_reduction_factor.setMaximum(8)
@@ -132,6 +139,7 @@ def create_unmixing_dock() -> UnmixingDock:
 
     setup_layout.addWidget(generate_thb_checkbox)
     setup_layout.addWidget(generate_so2_checkbox)
+    setup_layout.addWidget(non_negative_checkbox)
 
     setup_layout.addWidget(QLabel("Resolution reduction factor"))
     setup_layout.addWidget(resolution_reduction_factor)
@@ -174,6 +182,7 @@ def create_unmixing_dock() -> UnmixingDock:
         all_frames_radio=all_frames_radio,
         generate_thb_checkbox=generate_thb_checkbox,
         generate_so2_checkbox=generate_so2_checkbox,
+        non_negative_checkbox=non_negative_checkbox,
         resolution_reduction_factor=resolution_reduction_factor,
         suffix_edit=suffix_edit,
         run_button=run_button,
