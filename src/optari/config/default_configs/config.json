@@ -9,6 +9,7 @@
         "DEFAULT_FRAME_INDEX": "spectral_motion",
         "DEFAULT_CHANNEL_INDEX": 0,
         "DEFAULT_PLAYBACK_FPS": 10,
+        "FONT_SIZE": 13,
         "DOWNLOAD_TIMEOUT_S": 20,
         "OPERATOR": "OPTARI-User",
         "ANALYSIS_ID": "OPTARI-Study",

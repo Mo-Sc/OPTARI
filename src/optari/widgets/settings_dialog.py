@@ -39,6 +39,7 @@ from qtpy.QtWidgets import (
 from optari.config import settings
 from optari.config.config import (
     DEFAULT_DOWNLOAD_TIMEOUT_S,
+    DEFAULT_FONT_SIZE,
     FRAME_SELECTORS,
     read_user_config_dict,
     write_user_config_dict,
@@ -73,8 +74,9 @@ COLOR_MAP_KEYS: list[tuple[str, str]] = [
 SCALE_AXES = ("frame", "z", "x")
 
 WHEN_APPLIED = (
-    "Operator, analysis ID, download timeout, histogram bins, ROI table columns, ROI "
-    "colors and labels apply from their next update. Everything else needs a restart."
+    "Operator, analysis ID, download timeout and font size apply right away. Histogram "
+    "bins, ROI table columns, ROI colors and labels apply from their next update. "
+    "Everything else needs a restart."
 )
 
 
@@ -240,6 +242,14 @@ class SettingsDialog(QDialog):
         self.playback_fps_spin = QSpinBox()
         self.playback_fps_spin.setRange(1, 240)
         form.addRow("Playback FPS", self.playback_fps_spin)
+
+        self.font_size_spin = QSpinBox()
+        self.font_size_spin.setRange(5, 20)  # what napari's appearance setting accepts
+        self.font_size_spin.setToolTip(
+            "Font size of the whole window. Set on every launch, so it replaces the one "
+            "in napari's Preferences."
+        )
+        form.addRow("UI font size", self.font_size_spin)
 
         self.pa_scale_spins = self._add_scale_row(form, "PA fallback scale (mm)")
         self.us_scale_spins = self._add_scale_row(form, "US fallback scale (mm)")
@@ -418,6 +428,7 @@ class SettingsDialog(QDialog):
 
         self.channel_index_spin.setValue(int(general["DEFAULT_CHANNEL_INDEX"]))
         self.playback_fps_spin.setValue(int(general["DEFAULT_PLAYBACK_FPS"]))
+        self.font_size_spin.setValue(int(general.get("FONT_SIZE", DEFAULT_FONT_SIZE)))
 
         for spins, key in (
             (self.pa_scale_spins, "PA_FALLBACK_SCALE"),
@@ -465,6 +476,7 @@ class SettingsDialog(QDialog):
         )
         general["DEFAULT_CHANNEL_INDEX"] = self.channel_index_spin.value()
         general["DEFAULT_PLAYBACK_FPS"] = self.playback_fps_spin.value()
+        general["FONT_SIZE"] = self.font_size_spin.value()
         general["PA_FALLBACK_SCALE"] = [spin.value() for spin in self.pa_scale_spins]
         general["US_FALLBACK_SCALE"] = [spin.value() for spin in self.us_scale_spins]
         general.setdefault("LAYER_COLOR_MAPS", {})
@@ -593,7 +605,10 @@ class SettingsDialog(QDialog):
         except (ValueError, TypeError, KeyError, OSError) as exc:
             show_status_error(self.status_label, f"{failure_prefix}: {exc}")
             return False
+        from napari.settings import get_settings
+
         settings.apply_live(data)
+        get_settings().appearance.font_size = settings.general.FONT_SIZE
         self._data = data
         self.status_label.setText(success_message)
         return True

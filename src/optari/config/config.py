@@ -18,6 +18,9 @@ CONFIG_SCHEMA_VERSION = json.loads(
 # Seconds a model download waits for the server, per step (answer, next chunk)
 DEFAULT_DOWNLOAD_TIMEOUT_S = 20
 
+# napari's interface font size
+DEFAULT_FONT_SIZE = 13
+
 # Named frames a scan can open on (DEFAULT_FRAME_INDEX, a batch preset's "frame"), next
 # to a plain frame number, with the label the Settings dialog shows.
 # ScanController.go_to_frame resolves them.
@@ -50,6 +53,7 @@ class GeneralConfig:
         default_factory=dict
     )  # dock label -> 0/1, missing = visible
     DOWNLOAD_TIMEOUT_S: int = DEFAULT_DOWNLOAD_TIMEOUT_S
+    FONT_SIZE: int = DEFAULT_FONT_SIZE
 
 
 @dataclass(frozen=True)
@@ -123,6 +127,7 @@ class OptariConfig:
             OPERATOR=new.general.OPERATOR,
             ANALYSIS_ID=new.general.ANALYSIS_ID,
             DOWNLOAD_TIMEOUT_S=new.general.DOWNLOAD_TIMEOUT_S,
+            FONT_SIZE=new.general.FONT_SIZE,
         )
 
 

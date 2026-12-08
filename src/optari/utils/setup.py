@@ -153,7 +153,7 @@ def get_default_config_file() -> Path:
 def configure_napari(viewer) -> None:
     """
     configure OPTARI specific napari settings (playback fps, save window state, grid
-    stride). Deactivate keyboard search in layers panel to avoid accidental layer
+    stride, theme, font size). Deactivate keyboard search in layers panel to avoid accidental layer
     selection during ROI drawing.
     """
     # imported here: optari.config imports this module, and headless users of it
@@ -168,6 +168,7 @@ def configure_napari(viewer) -> None:
     # one layer per grid cell, in layer list order.
     napari_settings.application.grid_stride = -1
     napari_settings.appearance.theme = "dark"
+    napari_settings.appearance.font_size = settings.general.FONT_SIZE
 
     # Keyboard search in the layer list slows down drawing ROIs with the keyboard, so it
     # is switched off.
