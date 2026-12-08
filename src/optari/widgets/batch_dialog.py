@@ -17,13 +17,13 @@ from qtpy.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QFormLayout,
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
-    QInputDialog,
     QLabel,
     QLineEdit,
     QMessageBox,
@@ -57,7 +57,6 @@ from optari.widgets.dock_helpers import (
     create_preset_controls,
     create_right_dock_shell,
     populate_preset_combo,
-    prompt_preset_name,
     remove_selected_preset,
     show_status_error,
 )
@@ -392,17 +391,14 @@ class BatchDialog(QDialog):
 
     def on_save_preset_clicked(self) -> None:
         plan_dict = self._form_preset()
-        name = prompt_preset_name(self, self.preset_combo, "batch_plan")
-        if name is None:
-            return
-        description, accepted = QInputDialog.getMultiLineText(
+        answer = _prompt_batch_preset(
             self,
-            "Save Preset",
-            "Description (shown when the preset is selected):",
+            self.preset_combo.currentText() or "batch_plan",
             plan_dict.get("description", ""),
         )
-        if not accepted:
+        if answer is None:
             return
+        name, description = answer
         plan_dict.pop("description", None)
         if description := description.strip():
             plan_dict = {"description": description, **plan_dict}
@@ -868,6 +864,28 @@ class BatchDialog(QDialog):
             show_status_error(self.status_label, "Cancel the run before closing.")
             return
         super().reject()
+
+
+def _prompt_batch_preset(
+    parent: QWidget, name: str, description: str
+) -> tuple[str, str] | None:
+    """Ask for a batch preset's name and description, ``None`` when cancelled."""
+    dialog = QDialog(parent)
+    dialog.setWindowTitle("Save Preset")
+    form = QFormLayout(dialog)
+    name_edit = QLineEdit(name)
+    description_edit = QLineEdit(description)
+    description_edit.setMinimumWidth(400)
+    description_edit.setToolTip("Shown under the preset selector")
+    form.addRow("Preset name:", name_edit)
+    form.addRow("Description (optional):", description_edit)
+    buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    buttons.accepted.connect(dialog.accept)
+    buttons.rejected.connect(dialog.reject)
+    form.addRow(buttons)
+    if dialog.exec() != QDialog.Accepted:
+        return None
+    return name_edit.text(), description_edit.text()
 
 
 def _with_browse(edit: QLineEdit, on_browse) -> QWidget:

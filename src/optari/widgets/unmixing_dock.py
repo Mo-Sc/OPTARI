@@ -110,9 +110,7 @@ def create_unmixing_dock() -> UnmixingDock:
 
     non_negative_checkbox = QCheckBox("Non-negative unmixing (NNLS)")
     non_negative_checkbox.setChecked(False)
-    non_negative_checkbox.setToolTip(
-        "Constrains chromophore estimates to >= 0."
-    )
+    non_negative_checkbox.setToolTip("Constrains chromophore estimates to >= 0.")
 
     resolution_reduction_factor = QSpinBox()
     resolution_reduction_factor.setMinimum(1)

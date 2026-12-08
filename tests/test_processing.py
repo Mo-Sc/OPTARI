@@ -198,7 +198,9 @@ def test_segmentation_of_us_frame(segmentation, seg_model):
 
     assert seg.shape == (210, 210) and class_names == seg_model.class_names
     assert (
-        ids <= set(class_names) and by_name["Muscle 1"] in ids and by_name["Skin"] in ids
+        ids <= set(class_names)
+        and by_name["Muscle 1"] in ids
+        and by_name["Skin"] in ids
     )
     # Anatomy: skin lies above the muscle in the image.
     rows = lambda class_id: np.nonzero(seg == class_id)[0].mean()

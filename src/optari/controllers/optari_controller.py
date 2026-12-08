@@ -36,10 +36,10 @@ from optari.patato_bridge import is_pa_layer, pa_layers
 from optari.roi.roi_utils import slice_datetime
 from optari.utils.viewer import selected_frame_and_channel
 from optari.widgets.annotation_dock import AnnotationDock
+from optari.widgets.frame_qc_dock import FrameQCDock
 from optari.widgets.histogram_dock import HistogramDock
 from optari.widgets.info_dock import InfoDock
 from optari.widgets.layer_metadata_dialog import LayerMetadataDialog
-from optari.widgets.frame_qc_dock import FrameQCDock
 from optari.widgets.reconstruction_dock import ReconstructionDock
 from optari.widgets.roi_dock import RoiDock
 from optari.widgets.scan_browser_dock import ScanBrowserDock

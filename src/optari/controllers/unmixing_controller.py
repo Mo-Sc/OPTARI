@@ -113,7 +113,7 @@ class UnmixParams:
     suffix: str = ""
     generate_thb: bool = False
     generate_so2: bool = False
-    method: str = "ls"    # "ls" or "nnls"
+    method: str = "ls"  # "ls" or "nnls"
     current_frame_id: int | None = None
 
     @property
