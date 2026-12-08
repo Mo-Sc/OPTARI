@@ -23,6 +23,7 @@ from qtpy.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QMessageBox,
@@ -160,6 +161,12 @@ class BatchDialog(QDialog):
         self.preset_combo.currentIndexChanged.connect(self.on_preset_changed)
         self.save_preset_button.clicked.connect(self.on_save_preset_clicked)
         self.remove_preset_button.clicked.connect(self.on_remove_preset_clicked)
+        import_preset_button = QPushButton("Import Preset")
+        import_preset_button.setToolTip(
+            "Copy a batch preset file into your preset folder"
+        )
+        import_preset_button.clicked.connect(self.on_import_preset_clicked)
+        self._preset_actions.layout().addWidget(import_preset_button)
         form.addRow("Batch preset", self.preset_combo)
         preset_actions = QHBoxLayout()
         preset_actions.addWidget(self._preset_actions)
@@ -378,8 +385,7 @@ class BatchDialog(QDialog):
         self._loaded_preset = preset
         # Drops the "(missing)" entries the previous preset may have added
         self._fill_step_combos()
-        self.description_label.setText(str(preset.get("description", "")))
-        self.description_label.setVisible("description" in preset)
+        self._show_description()
         unshown = self._set_form(preset)
         if unshown:
             self._set_problems([], warnings=unshown)
@@ -389,14 +395,76 @@ class BatchDialog(QDialog):
         name = prompt_preset_name(self, self.preset_combo, "batch_plan")
         if name is None:
             return
+        description, accepted = QInputDialog.getMultiLineText(
+            self,
+            "Save Preset",
+            "Description (shown when the preset is selected):",
+            plan_dict.get("description", ""),
+        )
+        if not accepted:
+            return
+        plan_dict.pop("description", None)
+        if description := description.strip():
+            plan_dict = {"description": description, **plan_dict}
         try:
             preset_path = self._preset_store.save(name, plan_dict, overwrite=True)
         except (ValueError, OSError) as exc:
             show_status_error(self.status_label, f"Could not save preset: {exc}")
             return
+        # The form already shows the saved values, only the description is new
+        self._loaded_preset = plan_dict
+        self._show_description()
+        self.json_view.setPlainText(json.dumps(plan_dict, indent=2))
         if self.preset_combo.findText(preset_path.stem) < 0:
             add_preset_to_combo(self.preset_combo, preset_path)
         self.status_label.setText(f"Saved preset: {preset_path.name}")
+
+    def _show_description(self) -> None:
+        description = self._loaded_preset.get("description")
+        self.description_label.setText(str(description or ""))
+        self.description_label.setVisible(description is not None)
+
+    def on_import_preset_clicked(self) -> None:
+        source, _ = QFileDialog.getOpenFileName(
+            self, "Import batch preset", "", "Batch preset (*.json)"
+        )
+        if not source:
+            return
+        source = Path(source)
+        try:
+            preset = self._preset_store.load(source)
+        except (ValueError, OSError) as exc:
+            show_status_error(self.status_label, f"Could not import preset: {exc}")
+            return
+        # Catches a step preset picked by mistake, which would load as an empty plan
+        if not isinstance(preset.get("steps"), dict):
+            show_status_error(
+                self.status_label,
+                f"Could not import preset: {source.name} has no steps, "
+                "so it is not a batch preset.",
+            )
+            return
+        index = self.preset_combo.findText(source.stem)
+        if index >= 0:
+            replace = QMessageBox.question(
+                self,
+                "Import Preset",
+                f"A batch preset named '{source.stem}' already exists. Replace it?",
+            )
+            if replace != QMessageBox.Yes:
+                return
+        try:
+            preset_path = self._preset_store.save(source.stem, preset, overwrite=True)
+        except (ValueError, OSError) as exc:
+            show_status_error(self.status_label, f"Could not import preset: {exc}")
+            return
+        if index < 0:
+            add_preset_to_combo(self.preset_combo, preset_path)
+        else:
+            self.preset_combo.setCurrentIndex(index)
+            # re-read, in case the replaced preset was the one already selected
+            self.on_preset_changed()
+        self.status_label.setText(f"Imported preset: {preset_path.name}")
 
     def on_remove_preset_clicked(self) -> None:
         try:

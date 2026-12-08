@@ -142,14 +142,14 @@ Which model/class to run, and how to place an ROI from the resulting mask (see
 
 An entire analysis applied to a whole dataset. Unlike the other categories a batch preset holds no processing settings of its own, and instead it **references** the presets above. See [Batch Processing](../user-guide/batch-processing.md).
 
-Batch presets are edited through a form in their own window (**OPTARI → Batch Processing…**), with **Save Preset** / **Remove Preset**, and a **Validate** button that checks the plan against the dataset.
+Batch presets are edited through a form in their own window (**OPTARI → Batch Processing…**), with **Save Preset** / **Remove Preset** / **Import Preset**, and a **Validate** button that checks the plan against the dataset.
 
 ```json title="clinical_muscle_roi.json"
 {
   "description": "Reconstruct, segment, unmix and place the clinical muscle ROI.",
   "steps": {
     "reconstruction": "backproject_ithera",
-    "segmentation": "muscle_poly",
+    "segmentation": "muscle",
     "unmixing": "haemoglobin",
     "roi": "clinical_ellipse_10x2mm_Muscle1"
   },

@@ -2,7 +2,7 @@
   "description": "Reconstruct, segment, unmix and place the clinical 10x2mm muscle ROI on each scan's lowest-motion frame.",
   "steps": {
     "reconstruction": "backproject_ithera",
-    "segmentation": "muscle_poly",
+    "segmentation": "muscle",
     "unmixing": "haemoglobin",
     "roi": "clinical_ellipse_10x2mm_Muscle1"
   },

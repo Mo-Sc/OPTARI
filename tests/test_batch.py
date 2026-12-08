@@ -109,7 +109,7 @@ def test_validate_plan_reports_every_problem(tmp_path):
 
     preset = {
         "steps": {
-            "segmentation": "muscle_poly",
+            "segmentation": "muscle",
             "unmixing": "haemoglobin",
             "roi": "clinical_ellipse_10x2mm_Muscle1",
         }

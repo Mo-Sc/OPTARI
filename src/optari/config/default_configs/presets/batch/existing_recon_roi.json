@@ -1,7 +1,7 @@
 {
   "description": "Skip reconstruction: segment, unmix and measure on the reconstruction already stored in each file.",
   "steps": {
-    "segmentation": "muscle_poly",
+    "segmentation": "muscle",
     "unmixing": "haemoglobin",
     "roi": "clinical_ellipse_10x2mm_Muscle1"
   },

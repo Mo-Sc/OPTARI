@@ -21,7 +21,7 @@ Batch mode runs presets, it does not create them. Set up and save the presets yo
 
 ## The batch preset
 
-The batch window has two columns. On the left you set up the run: the dataset and output folders and a **Batch preset** at the top, then a form below them. Under **Steps**, tick what should run and pick a preset for each step. A step without any saved presets can't be ticked. **Analysis** sets which reconstruction is analysed, the anchor frame and, with an ROI step, what to measure and with which intensity filter. **Outputs** sets what is written: the measurement table, IPASC files, an overlay PNG, and HDF5 either as copies or into the scan files. Picking a batch preset fills the form, and **Save Preset** stores the preset under a name. On the right, **Validation** shows the checked plan and the scans it found.
+The batch window has two columns. On the left you set up the run: the dataset and output folders and a **Batch preset** at the top, then a form below them. Under **Steps**, tick what should run and pick a preset for each step. A step without any saved presets can't be ticked. **Analysis** sets which reconstruction is analysed, the anchor frame and, with an ROI step, what to measure and with which intensity filter. **Outputs** sets what is written: the measurement table, IPASC files, an overlay PNG, and HDF5 either as copies or into the scan files. Picking a batch preset fills the form, and **Save Preset** stores the preset under a name. **Import Preset** copies a batch preset file into your preset folder and selects it. On the right, **Validation** shows the checked plan and the scans it found.
 
 Under the hood, a batch preset is a small JSON file in `~/.optari/config/presets/batch` that **names** the presets above rather than copying them. A step is a preset name and nothing else, so every setting has exactly one home and one thing to cite. 5 are included: `clinical_muscle_roi`, `existing_recon_roi`, `from_scan_roi_intensities`, `convert_to_hdf5` and `export_png`.
 
@@ -29,7 +29,7 @@ Under the hood, a batch preset is a small JSON file in `~/.optari/config/presets
 {
   "steps": {
     "reconstruction": "backproject_ithera",
-    "segmentation": "muscle_poly",
+    "segmentation": "muscle",
     "unmixing": "haemoglobin",
     "roi": "clinical_ellipse_10x2mm_Muscle1"
   },
