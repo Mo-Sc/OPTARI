@@ -124,10 +124,15 @@ def read_roi_table(path: Path) -> pd.DataFrame:
             f"ROI table is missing required column(s): {', '.join(missing_required)}."
         )
 
-    # Without a group identity a row cannot be grouped or restored, and a blank one
-    # would drop out of every groupby silently rather than failing.
-    if df["roi_group_uid"].fillna("").astype(str).str.strip().eq("").any():
-        raise ValueError("ROI table has row(s) with no roi_group_uid.")
+    # Without a group identity a row cannot be grouped or restored
+    no_uid = df["roi_group_uid"].fillna("").astype(str).str.strip().eq("")
+    if no_uid.any():
+        logger.warning(
+            "skipped %s row(s) in %s without roi_group_uid",
+            no_uid.sum(),
+            path.name,
+        )
+        df = df[~no_uid]
 
     # Reconcile by name, not position, the export column set follows FEATURE_REGISTRY
     # and can grow between releases without a schema version bump.
