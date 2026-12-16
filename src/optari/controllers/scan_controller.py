@@ -6,7 +6,6 @@ import copy
 import logging
 from collections.abc import Callable
 from functools import partial
-from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,6 +13,7 @@ import numpy as np
 import patato as pat
 from napari.utils.notifications import show_info, show_warning
 from patato.io.ithera.read_ithera import iTheraMSOT
+from patato.io.ithera_frontier import frontier_captures, frontier_patients
 from qtpy.QtCore import QSettings
 from qtpy.QtWidgets import QFileDialog, QInputDialog
 
@@ -144,12 +144,6 @@ class ScanController(TaskControllerBase):
 
     def open_frontier_database(self, db_path: Path) -> None:
         """Prompt for a patient, convert its captures and open them as a study."""
-        if not find_spec("custom_python_libraries"):
-            show_warning("Opening a Frontier database needs the Frontier libraries.")
-            return
-        # only needed on machines with the Frontier libraries
-        from patato.io.ithera_frontier import frontier_captures, frontier_patients
-
         patient, accepted = QInputDialog.getItem(
             None,
             "Open Frontier database",
@@ -174,14 +168,17 @@ class ScanController(TaskControllerBase):
             return
         store.setValue("frontier_study_parent", parent)
 
-        def opened(folder: Path) -> None:
-            self.set_scan_folder(folder)
-            show_warning(
-                "Frontier support is experimental: image orientation and laser energy "
-                "correction are not verified."
-            )
-
         destination = Path(parent) / db_path.name / f"Patient_{patient}"
+
+        def opened(skipped: list[str]) -> None:
+            self.set_scan_folder(destination)
+            show_warning(
+                "Frontier support is experimental: image orientation, acquisition "
+                "delay and laser energy correction are not verified."
+            )
+            if skipped:
+                show_warning("\n".join(["Some captures were skipped:", *skipped]))
+
         start_task(
             self.optari_controller,
             BackgroundStep(

@@ -14,7 +14,7 @@ visualization, then adds a multi-patient study workflow, ROI annotation, automat
 - PATATO HDF5
 - IPASC HDF5
 - iThera MSOT Acuity Echo
-- iThera Frontier ([open points](https://github.com/Mo-Sc/OPTARI/issues/105))
+- iThera Frontier, experimental ([open points](https://github.com/Mo-Sc/OPTARI/issues/105))
 
 Thanks to the IPASC reader, other array geometries work too, as long as the file holds the detector positions, the
 sampling rate and the wavelengths. The [MI-LSD notebooks](https://github.com/Mo-Sc/OPTARI/tree/main/results/mi_lsd) show this for an L7-4 linear array on a Verasonics
@@ -54,7 +54,7 @@ studies. OPTARI is built specifically as a graphical, non-programming interface 
 - Extract ROI intensities, plot ROI intensities over time and wavelength.
 - AI-based tissue segmentation with automatic ROI placement.
 - Reconstruction and spectral unmixing using PATATO and DeepMB, directly from the GUI.
-- Load iThera `.msot`, iThera Frontier, PATATO HDF5, and IPASC HDF5 scans.
+- Load iThera `.msot`, iThera Frontier (experimental), PATATO HDF5, and IPASC HDF5 scans.
 - Export to CSV/XLSX, open HDF5 with IPASC metadata, native IPASC raw data, or PNG/TIFF.
 
 ## Project Status

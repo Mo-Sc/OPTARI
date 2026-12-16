@@ -14,6 +14,9 @@ The **Scan Browser** dock lists available scans in the selected folder.
 
 ### iThera Frontier databases
 
+!!! note
+    Frontier support is experimental and has not been checked against scans from a real device yet, see the [open points](https://github.com/Mo-Sc/OPTARI/issues/105).
+
 Frontier devices store their captures in a database instead of one folder per scan. Click **Open Study**, select the database folder and choose a patient. OPTARI converts the patient's captures to HDF5 and opens them as a study. It asks where to keep the converted scans. Opening the same patient again with the same folder only converts captures that are new. Scans that were already converted are kept, including everything saved into them. To analyse Frontier scans in [Batch Mode](batch-processing.md), select the folder with the converted scans.
 
 ## The Image Viewer

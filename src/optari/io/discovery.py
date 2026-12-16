@@ -18,9 +18,6 @@ logger = logging.getLogger(__name__)
 # Both are offered by the save dialog, so both must be found again.
 HDF5_SUFFIXES = (".hdf5", ".h5")
 
-# TODO https://github.com/Mo-Sc/OPTARI/issues/105: Replace it with a file every Frontier database holds.
-FRONTIER_MARKER = "frontier_database.dummy"
-
 
 @dataclass(frozen=True)
 class ScanInfo:
@@ -81,7 +78,7 @@ def is_frontier_database(folder: Path) -> bool:
     """Whether *folder* is an iThera Frontier database, whose captures have to be
     converted before they can be opened.
     """
-    return (folder / FRONTIER_MARKER).exists()
+    return any(folder.glob("patients/*/captures"))
 
 
 def _read_internal_scan_name(path: Path, kind: str) -> str | None:

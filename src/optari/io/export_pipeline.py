@@ -23,6 +23,7 @@ import h5py
 import numpy as np
 import patato as pat
 from patato.io.attribute_tags import HDF5Tags
+from patato.io.ithera_frontier import iTheraFrontier
 
 from optari.io.discovery import ScanInfo
 from optari.patato_bridge import LAYER_NAME_ATTR, patato_roi_from_geometry
@@ -164,16 +165,14 @@ def _hdf5_destination(destination: Path) -> Path:
 
 
 def import_frontier_patient(
-    captures: dict, destination: Path
-) -> Generator[None, None, Path]:
-    """Convert a patient's captures from an iThera Frontier database, by GUID, to HDF5
-    scans in the study folder *destination*. A background step.
+    captures: dict[str, Path], destination: Path
+) -> Generator[None, None, list[str]]:
+    """Convert a patient's capture folders from an iThera Frontier database, by GUID, to
+    HDF5 scans in the study folder *destination*. A background step.
 
     Captures converted earlier are kept, with whatever was saved into them since.
+    Returns why captures were skipped, one message each.
     """
-    # only needed on machines with the Frontier libraries
-    from patato.io.ithera_frontier import iTheraFrontier
-
     # Patient numbers repeat between databases, capture GUIDs do not.
     converted = {
         guid[0]
@@ -186,15 +185,21 @@ def import_frontier_patient(
             "another database. Move it away to import this patient."
         )
     destination.mkdir(parents=True, exist_ok=True)
+    skipped = []
     for i, (guid, capture) in enumerate(captures.items(), start=1):
         if any(destination.glob(f"Scan_*_{guid}.hdf5")):
             continue
-        with atomic_destination(destination / f"Scan_{i}_{guid}.hdf5") as temporary:
-            iTheraFrontier(capture).save_to_hdf5(str(temporary))
-            _write_file_origin(temporary)
-        logger.info("converted Frontier capture %s", guid)
+        try:
+            with atomic_destination(destination / f"Scan_{i}_{guid}.hdf5") as temporary:
+                iTheraFrontier(capture).save_to_hdf5(str(temporary))
+                _write_file_origin(temporary)
+            logger.info("converted Frontier capture %s", guid)
+        except ValueError as exc:
+            # An ultrasound-only or damaged capture must not block the others
+            logger.warning("skipped Frontier capture %s", guid, exc_info=True)
+            skipped.append(str(exc))
         yield
-    return destination
+    return skipped
 
 
 def _write_file_origin(destination: Path) -> None:
