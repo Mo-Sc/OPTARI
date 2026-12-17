@@ -17,7 +17,11 @@ from typing import TYPE_CHECKING
 import numpy as np
 import patato as pat
 from patato import PAT_MAXIMUM_BATCH_SIZE
-from patato.io.attribute_tags import HDF5Tags, ReconAttributeTags
+from patato.io.attribute_tags import (
+    HDF5Tags,
+    PreprocessingAttributeTags,
+    ReconAttributeTags,
+)
 from qtpy.QtCore import Qt
 
 from optari.config import settings
@@ -124,6 +128,15 @@ class ReconParams:
             speed_of_sound = settings_dict[ReconAttributeTags.SPEED_OF_SOUND]
         offset_x_mm = float(settings_dict.pop("OFFSET_X", 0.0))
         offset_z_mm = float(settings_dict.pop("OFFSET_Z", 0.0))
+
+        # Files written by older PATATO versions do not record the delay
+        delay_key = PreprocessingAttributeTags.ACQUISITION_DELAY_CORRECTION
+        if settings_dict.get(delay_key) and pa_data.get_acquisition_delay() is None:
+            logger.warning(
+                "Scan records no acquisition delay, reconstructing without the delay "
+                "correction. On iThera scanners this moves the image up by about 0.3 mm."
+            )
+            settings_dict[delay_key] = False
 
         source_frame_count = int(pa_data.shape[0])
         pa_data_for_run = pa_data
@@ -396,10 +409,9 @@ class ReconstructionController(TaskControllerBase):
         """
         weights = self.weights_to_fetch(params)
         if weights is not None:
-            model_path, _ = weights
-            if not model_path.is_file():
-                raise ValueError(f"DeepMB model weights not found: {model_path}")
-            _resolve_deepmb_model(params.settings, model_path)
+            if not weights.path.is_file():
+                raise ValueError(f"DeepMB model weights not found: {weights.path}")
+            _resolve_deepmb_model(params.settings, weights.path)
 
         n_chunks = ceil(len(params.output_frames) / params.chunk_frames)
         logger.info(

@@ -169,19 +169,28 @@ def test_ultrasound_fov_stored_as_start_end_arrays():
     )
 
 
-def test_damaged_scan_files_are_warned_about_and_other_files_are_not(tmp_path, caplog):
+def test_damaged_scan_files_are_listed_as_errors_and_other_files_are_not(
+    tmp_path, caplog
+):
     with h5py.File(tmp_path / "Scan_1.hdf5", "w") as file:
         file.create_dataset(HDF5Tags.RAW_DATA, data=[0])  # all discovery asks of a scan
     valid = (tmp_path / "Scan_1.hdf5").read_bytes()
     (tmp_path / "Scan_2.hdf5").write_bytes(valid[: len(valid) // 2])  # cut download
     (tmp_path / "Scan_3.hdf5").write_text("not an HDF5 file")
+    (tmp_path / "Scan_3").mkdir()  # the intact iThera original of the damaged file
+    (tmp_path / "Scan_3" / "Scan_3.msot").write_text("<ScanNode/>")
     for name in ("._Scan_1.hdf5", "notes.txt"):
         (tmp_path / name).write_bytes(b"junk")
     with h5py.File(tmp_path / "other.h5", "w") as file:
         file.create_group("something")  # valid HDF5, but no scan
     with caplog.at_level(logging.WARNING):
         scans = discover_scans(tmp_path)
-    assert [path.name for path in scans] == ["Scan_1.hdf5"]
+    assert {path.name: info.kind for path, info in scans.items()} == {
+        "Scan_1.hdf5": "hdf5",
+        "Scan_2.hdf5": "error",
+        "Scan_3": "ithera",
+        "Scan_3.hdf5": "error",
+    }
     warnings = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
     assert len(warnings) == 2
     assert all(any(name in w for w in warnings) for name in ("Scan_2", "Scan_3"))

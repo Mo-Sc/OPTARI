@@ -64,8 +64,11 @@ class BatchJob:
 
     @property
     def scan_stem(self) -> str:
-        """The file stem (``Scan_3``, ``Scan_3_copy``) or the iThera folder name."""
-        if self.scan_info.kind == "ithera":
+        """The file stem (``Scan_3``, ``Scan_3_copy``) or the iThera folder name.
+
+        An unreadable file keeps its suffix, its iThera folder may be listed as well.
+        """
+        if self.scan_info.kind in ("ithera", "error"):
             return self.scan_path.name
         return self.scan_path.stem
 

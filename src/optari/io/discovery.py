@@ -23,7 +23,7 @@ HDF5_SUFFIXES = (".hdf5", ".h5")
 class ScanInfo:
     """Metadata for a discovered scan."""
 
-    kind: str  # "hdf5", "ipasc", "ithera"
+    kind: str  # "hdf5", "ipasc", "ithera", "error" for an unreadable file
     internal_name: str | None
 
 
@@ -52,6 +52,9 @@ def scan_sort_key(scan_path: Path) -> tuple[int, int, str]:
 def scan_type(path: Path) -> str | None:
     """
     Identify the format of a scan on disk, or ``None`` if the path is not a scan.
+
+    ``"error"`` is an HDF5 file that cannot be opened. It stays in the list, so a scan
+    missing from a study is noticed.
     """
     if path.is_dir():
         return "ithera" if any(path.glob("*.msot")) else None
@@ -66,11 +69,12 @@ def scan_type(path: Path) -> str | None:
                 return "hdf5"
     except OSError:
         logger.warning(
-            "'%s' cannot be opened and is not listed. Check if the file is damaged, "
-            "incomplete or not an HDF5 file.",
+            "'%s' cannot be opened. Check if the file is damaged, incomplete or not an "
+            "HDF5 file.",
             path.name,
             exc_info=True,
         )
+        return "error"
     return None
 
 
@@ -88,6 +92,8 @@ def _read_internal_scan_name(path: Path, kind: str) -> str | None:
     """
     if kind == "ipasc":
         return None
+    if kind == "error":
+        return "UNREADABLE"
 
     try:
         if kind == "ithera":
@@ -164,7 +170,8 @@ def discover_scans(folder: Path) -> dict[Path, ScanInfo]:
 
     Every HDF5 file is listed, also several sharing one ``Scan_<n>`` prefix: an
     OPTARI export, an IPASC export and a copy hold different data. An iThera folder
-    is the raw form of a scan, so it is hidden once an HDF5 file with its prefix exists.
+    is the raw form of a scan, so it is hidden once a readable HDF5 file with its prefix
+    exists.
     """
     scans: dict[Path, ScanInfo] = {}
     for path in folder.iterdir():
@@ -174,7 +181,7 @@ def discover_scans(folder: Path) -> dict[Path, ScanInfo]:
         if kind is not None:
             scans[path] = ScanInfo(kind, _read_internal_scan_name(path, kind))
 
-    converted = {scan_key(path) for path in scans}
+    converted = {scan_key(path) for path, info in scans.items() if info.kind != "error"}
     for path in folder.glob("Scan_*"):
         if not path.is_dir() or scan_key(path) in converted:
             continue
