@@ -1,0 +1,5 @@
+reconstruction,bias,loa_low,loa_high,ccc
+backproject_ithera,1.0623,0.0423,2.0822,0.9911
+backproject_patato,0.7056,-22.2319,23.6431,0.0589
+modelbased_patato,7.3712,-9.675,24.4173,0.3699
+deepmb_ithera,-0.0561,-26.4569,26.3448,0.4051
