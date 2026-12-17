@@ -4,7 +4,7 @@
       "adapter_class": "UKErUSSegAdapter",
       "id": "c_unet_gastrocnemius-transverse",
       "filename": "c_unet_ta_20260928_gastrocnemius.onnx",
-      "description": "trained on all annotated samples from https://doi.org/10.5281/zenodo.22044239. Structural loss weight: 0.0",
+      "description": "trained on all annotated samples from https://doi.org/10.5281/zenodo.22044238. Structural loss weight: 0.0",
       "input_height": 224,
       "input_width": 224,
       "class_names": {
@@ -41,7 +41,7 @@
       "adapter_class": "UKErUSSegAdapter",
       "id": "c_unet_tibialis-anterior-longitudinal",
       "filename": "c_unet_ta_20260928_tibialis-anterior-long.onnx",
-      "description": "trained on all annotated samples from https://doi.org/10.5281/zenodo.22044239. Finetuned for tibialis anterior. Structural loss weight: 0.0",
+      "description": "trained on all annotated samples from https://doi.org/10.5281/zenodo.22044238. Finetuned for tibialis anterior. Structural loss weight: 0.0",
       "input_height": 224,
       "input_width": 224,
       "class_names": {
@@ -78,7 +78,7 @@
       "adapter_class": "UKErUSSegAdapter",
       "id": "c_unet_vastus-lateralis-transverse",
       "filename": "c_unet_ta_20260928_vastus-lateralis.onnx",
-      "description": "trained on all annotated samples from https://doi.org/10.5281/zenodo.22044239. Finetuned for vastus lateralis. Structural loss weight: 0.0",
+      "description": "trained on all annotated samples from https://doi.org/10.5281/zenodo.22044238. Finetuned for vastus lateralis. Structural loss weight: 0.0",
       "input_height": 224,
       "input_width": 224,
       "class_names": {

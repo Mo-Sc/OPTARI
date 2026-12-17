@@ -15,7 +15,7 @@ pip install -e ".[test,docs,dev]"
 
 ### Test data
 
-The tests use two scans, recorded by the iThera MSOT Acuity Scanner, taken from [doi.org/10.5281/zenodo.22044239](https://doi.org/10.5281/zenodo.22044239). They can be downloaded [here](https://faubox.rrze.uni-erlangen.de/dl/fi6UiRSFaDvUsNAZwbs95h/Study_19.zip).
+The tests use two scans, recorded by the iThera MSOT Acuity Scanner, taken from [doi.org/10.5281/zenodo.22044238](https://doi.org/10.5281/zenodo.22044238). They can be downloaded [here](https://faubox.rrze.uni-erlangen.de/dl/fiXw7XT5J78Mbzy8DnnfHP/Study_19.zip).
 
 
 ```

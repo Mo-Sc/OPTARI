@@ -41,7 +41,7 @@ pip install .
 optari
 ```
 
-To try OPTARI, download and unzip the [test scans](https://mo-sc.github.io/OPTARI/developer-guide/contributing/#test-data) (Test scans are taken from [doi.org/10.5281/zenodo.22044239](https://doi.org/10.5281/zenodo.22044239)).
+To try OPTARI, download and unzip the [test scans](https://mo-sc.github.io/OPTARI/developer-guide/contributing/#test-data) (Test scans are taken from [doi.org/10.5281/zenodo.22044238](https://doi.org/10.5281/zenodo.22044238)).
 
 ## For Development
 
