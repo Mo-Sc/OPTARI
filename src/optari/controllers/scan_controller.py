@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import patato as pat
+from napari.layers import Image
 from napari.utils.notifications import show_info, show_warning
 from patato.io.ithera.read_ithera import iTheraMSOT
 from patato.io.ithera_frontier import frontier_captures, frontier_patients
@@ -50,6 +51,26 @@ if TYPE_CHECKING:
     from optari.controllers.optari_controller import OptariController
 
 logger = logging.getLogger(__name__)
+
+
+def _limit_us_dynamic_range(layer: Image) -> None:
+    """Show *layer* with the configured range, also after napari's contrast reset.
+
+    Display only, the data stay as they are. Linear ultrasound, which has no negative
+    values, keeps its full range.
+    """
+    range_db = settings.general.US_DYNAMIC_RANGE_DB
+    data = np.asarray(layer.data)
+    if range_db == 0 or data.min() >= 0:
+        return
+    peak = float(data.max())
+
+    def reset(mode=None) -> None:
+        layer.contrast_limits = (peak - range_db, peak)
+
+    # napari's "once" button calls this and would otherwise go to the full range
+    layer.reset_contrast_limits = reset
+    reset()
 
 
 class ScanController(TaskControllerBase):
@@ -274,6 +295,8 @@ class ScanController(TaskControllerBase):
         self.optari_controller.active_us_layer = (
             self.viewer.layers["US"] if "US" in self.viewer.layers else None
         )
+        if self.optari_controller.active_us_layer is not None:
+            _limit_us_dynamic_range(self.optari_controller.active_us_layer)
         # Before the ROIs layer, so the ROI outlines are drawn above the mask.
         self.optari_controller.segmentation_ctrl.restore_from_scan(
             self.optari_controller.pa_data

@@ -21,6 +21,9 @@ DEFAULT_DOWNLOAD_TIMEOUT_S = 20
 # napari's interface font size
 DEFAULT_FONT_SIZE = 13
 
+# Display range of log-compressed ultrasound below its maximum, 0 shows the full range
+DEFAULT_US_DYNAMIC_RANGE_DB = 0
+
 # Named frames a scan can open on (DEFAULT_FRAME_INDEX, a batch preset's "frame"), next
 # to a plain frame number, with the label the Settings dialog shows.
 # ScanController.go_to_frame resolves them.
@@ -54,6 +57,7 @@ class GeneralConfig:
     )  # dock label -> 0/1, missing = visible
     DOWNLOAD_TIMEOUT_S: int = DEFAULT_DOWNLOAD_TIMEOUT_S
     FONT_SIZE: int = DEFAULT_FONT_SIZE
+    US_DYNAMIC_RANGE_DB: int = DEFAULT_US_DYNAMIC_RANGE_DB
 
 
 @dataclass(frozen=True)
@@ -128,6 +132,7 @@ class OptariConfig:
             ANALYSIS_ID=new.general.ANALYSIS_ID,
             DOWNLOAD_TIMEOUT_S=new.general.DOWNLOAD_TIMEOUT_S,
             FONT_SIZE=new.general.FONT_SIZE,
+            US_DYNAMIC_RANGE_DB=new.general.US_DYNAMIC_RANGE_DB,
         )
 
 

@@ -15,6 +15,7 @@ Full reference for `~/.optari/config/config.json`. All fields are required unles
 | `DEFAULT_CHANNEL_INDEX` | int | Settings ▸ Viewer | Default acquisition channel (as integer index). |
 | `DEFAULT_PLAYBACK_FPS` | int | Settings ▸ Viewer | Frame playback speed. |
 | `FONT_SIZE` | int | Settings ▸ Viewer | Font size of the whole window, 5 to 20, default 13. Set on every launch, so it replaces napari's own font size preference. |
+| `US_DYNAMIC_RANGE_DB` | int | Settings ▸ Viewer | Ultrasound is shown from its maximum down to this many dB below it, e.g. 60. The default `0` shows the full range, because a smaller range also darkens the OA overlay. Applies to log-compressed ultrasound from the next scan on and changes the display only. The contrast button `once` returns to this range. |
 | `OPERATOR` | string | Settings ▸ General | Who is running the analysis. Will be recorded in the exported HDF5 and Excel files. |
 | `ANALYSIS_ID` | string | Settings ▸ General | Name of the analysis, e.g. a study or cohort name. Will be recorded in the exported HDF5 and Excel files. |
 | `DOWNLOAD_TIMEOUT_S` | int | Settings ▸ General | Seconds a model download waits for the server before giving up. Raise it on a slow connection. |

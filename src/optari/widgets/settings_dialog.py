@@ -40,6 +40,7 @@ from optari.config import settings
 from optari.config.config import (
     DEFAULT_DOWNLOAD_TIMEOUT_S,
     DEFAULT_FONT_SIZE,
+    DEFAULT_US_DYNAMIC_RANGE_DB,
     FRAME_SELECTORS,
     read_user_config_dict,
     write_user_config_dict,
@@ -75,8 +76,8 @@ SCALE_AXES = ("frame", "z", "x")
 
 WHEN_APPLIED = (
     "Operator, analysis ID, download timeout and font size apply right away. Histogram "
-    "bins, ROI table columns, ROI colors and labels apply from their next update. "
-    "Everything else needs a restart."
+    "bins, ROI table columns, ROI colors and labels apply from their next update, the "
+    "ultrasound range from the next scan. Everything else needs a restart."
 )
 
 
@@ -250,6 +251,17 @@ class SettingsDialog(QDialog):
             "in napari's Preferences."
         )
         form.addRow("UI font size", self.font_size_spin)
+
+        self.us_range_spin = QSpinBox()
+        self.us_range_spin.setRange(0, 150)
+        self.us_range_spin.setSingleStep(5)
+        self.us_range_spin.setSuffix(" dB")
+        self.us_range_spin.setSpecialValueText("Full range")  # shown for 0
+        self.us_range_spin.setToolTip(
+            "Ultrasound is shown from its maximum down to this many dB below it. 0 shows the "
+            "full range. Display only, measurements do not change."
+        )
+        form.addRow("Ultrasound range", self.us_range_spin)
 
         self.pa_scale_spins = self._add_scale_row(form, "PA fallback scale (mm)")
         self.us_scale_spins = self._add_scale_row(form, "US fallback scale (mm)")
@@ -429,6 +441,9 @@ class SettingsDialog(QDialog):
         self.channel_index_spin.setValue(int(general["DEFAULT_CHANNEL_INDEX"]))
         self.playback_fps_spin.setValue(int(general["DEFAULT_PLAYBACK_FPS"]))
         self.font_size_spin.setValue(int(general.get("FONT_SIZE", DEFAULT_FONT_SIZE)))
+        self.us_range_spin.setValue(
+            int(general.get("US_DYNAMIC_RANGE_DB", DEFAULT_US_DYNAMIC_RANGE_DB))
+        )
 
         for spins, key in (
             (self.pa_scale_spins, "PA_FALLBACK_SCALE"),
@@ -477,6 +492,7 @@ class SettingsDialog(QDialog):
         general["DEFAULT_CHANNEL_INDEX"] = self.channel_index_spin.value()
         general["DEFAULT_PLAYBACK_FPS"] = self.playback_fps_spin.value()
         general["FONT_SIZE"] = self.font_size_spin.value()
+        general["US_DYNAMIC_RANGE_DB"] = self.us_range_spin.value()
         general["PA_FALLBACK_SCALE"] = [spin.value() for spin in self.pa_scale_spins]
         general["US_FALLBACK_SCALE"] = [spin.value() for spin in self.us_scale_spins]
         general.setdefault("LAYER_COLOR_MAPS", {})
