@@ -1,0 +1,1301 @@
+step,configuration,time_ms
+Loading,HDF5,0.1186
+Loading,HDF5,0.1119
+Loading,HDF5,0.1056
+Loading,HDF5,0.1003
+Loading,HDF5,0.1
+Loading,HDF5,0.0976
+Loading,HDF5,0.0983
+Loading,HDF5,0.0968
+Loading,HDF5,0.1003
+Loading,HDF5,0.0949
+Loading,HDF5,0.094
+Loading,HDF5,0.0937
+Loading,HDF5,0.0939
+Loading,HDF5,0.0928
+Loading,HDF5,0.0921
+Loading,HDF5,0.092
+Loading,HDF5,0.0919
+Loading,HDF5,0.0917
+Loading,HDF5,0.0915
+Loading,HDF5,0.0918
+Loading,HDF5,0.0912
+Loading,HDF5,0.1115
+Loading,HDF5,0.0954
+Loading,HDF5,0.0965
+Loading,HDF5,0.0911
+Loading,HDF5,0.091
+Loading,HDF5,0.0903
+Loading,HDF5,0.0908
+Loading,HDF5,0.0897
+Loading,HDF5,0.0904
+Loading,HDF5,0.1017
+Loading,HDF5,0.1258
+Loading,HDF5,0.0993
+Loading,HDF5,0.0982
+Loading,HDF5,0.0976
+Loading,HDF5,0.0975
+Loading,HDF5,0.0979
+Loading,HDF5,0.1205
+Loading,HDF5,0.1089
+Loading,HDF5,0.112
+Loading,HDF5,0.2599
+Loading,HDF5,0.1813
+Loading,HDF5,0.1682
+Loading,HDF5,0.1372
+Loading,HDF5,0.1329
+Loading,HDF5,0.1113
+Loading,HDF5,0.1021
+Loading,HDF5,0.1006
+Loading,HDF5,0.0974
+Loading,HDF5,0.0955
+Loading,HDF5,0.0939
+Loading,HDF5,0.0936
+Loading,HDF5,0.0935
+Loading,HDF5,0.0929
+Loading,HDF5,0.0988
+Loading,HDF5,0.0924
+Loading,HDF5,0.0918
+Loading,HDF5,0.0918
+Loading,HDF5,0.0926
+Loading,HDF5,0.0912
+Loading,HDF5,0.0913
+Loading,HDF5,0.0915
+Loading,HDF5,0.0913
+Loading,HDF5,0.0913
+Loading,HDF5,0.0913
+Loading,HDF5,0.0914
+Loading,HDF5,0.0904
+Loading,HDF5,0.0907
+Loading,HDF5,0.0906
+Loading,HDF5,0.0906
+Loading,HDF5,0.0917
+Loading,HDF5,0.0905
+Loading,HDF5,0.091
+Loading,HDF5,0.0933
+Loading,HDF5,0.0899
+Loading,HDF5,0.0899
+Loading,HDF5,0.0901
+Loading,HDF5,0.0901
+Loading,HDF5,0.0897
+Loading,HDF5,0.0903
+Loading,HDF5,0.0904
+Loading,HDF5,0.09
+Loading,HDF5,0.091
+Loading,HDF5,0.09
+Loading,HDF5,0.0898
+Loading,HDF5,0.0902
+Loading,HDF5,0.1114
+Loading,HDF5,0.0902
+Loading,HDF5,0.0897
+Loading,HDF5,0.0897
+Loading,HDF5,0.0942
+Loading,HDF5,0.09
+Loading,HDF5,0.0929
+Loading,HDF5,0.1079
+Loading,HDF5,0.0913
+Loading,HDF5,0.0895
+Loading,HDF5,0.1062
+Loading,HDF5,0.113
+Loading,HDF5,0.0936
+Loading,HDF5,0.0948
+Loading,iThera,330.3917
+Loading,iThera,222.6135
+Loading,iThera,215.3295
+Loading,iThera,229.964
+Loading,iThera,236.8596
+Loading,iThera,153.978
+Loading,iThera,250.4226
+Loading,iThera,231.8844
+Loading,iThera,228.8185
+Loading,iThera,150.2772
+Loading,iThera,242.8939
+Loading,iThera,218.8019
+Loading,iThera,219.4184
+Loading,iThera,145.4619
+Loading,iThera,230.9078
+Loading,iThera,211.9682
+Loading,iThera,215.9952
+Loading,iThera,216.5809
+Loading,iThera,221.1349
+Loading,iThera,141.8656
+Loading,iThera,232.8034
+Loading,iThera,220.9076
+Loading,iThera,221.4842
+Loading,iThera,148.133
+Loading,iThera,248.0373
+Loading,iThera,218.7215
+Loading,iThera,233.431
+Loading,iThera,235.8427
+Loading,iThera,229.7452
+Loading,iThera,142.8694
+Loading,iThera,239.2458
+Loading,iThera,227.6785
+Loading,iThera,226.788
+Loading,iThera,144.345
+Loading,iThera,243.4068
+Loading,iThera,231.0125
+Loading,iThera,228.8642
+Loading,iThera,233.0902
+Loading,iThera,237.0354
+Loading,iThera,145.7127
+Loading,iThera,241.0
+Loading,iThera,227.1346
+Loading,iThera,217.378
+Loading,iThera,137.9596
+Loading,iThera,237.2543
+Loading,iThera,217.1564
+Loading,iThera,217.4923
+Loading,iThera,229.3655
+Loading,iThera,224.0969
+Loading,iThera,142.5849
+Loading,iThera,237.5863
+Loading,iThera,219.2975
+Loading,iThera,229.9652
+Loading,iThera,149.5306
+Loading,iThera,238.5235
+Loading,iThera,218.9423
+Loading,iThera,212.6696
+Loading,iThera,216.7874
+Loading,iThera,221.2801
+Loading,iThera,136.2325
+Loading,iThera,225.9584
+Loading,iThera,225.0203
+Loading,iThera,226.4221
+Loading,iThera,140.4026
+Loading,iThera,231.4439
+Loading,iThera,219.1812
+Loading,iThera,227.7731
+Loading,iThera,141.1638
+Loading,iThera,231.5521
+Loading,iThera,219.523
+Loading,iThera,219.7925
+Loading,iThera,225.8618
+Loading,iThera,218.0326
+Loading,iThera,145.4038
+Loading,iThera,227.507
+Loading,iThera,221.5444
+Loading,iThera,228.3394
+Loading,iThera,144.0326
+Loading,iThera,237.7062
+Loading,iThera,220.4508
+Loading,iThera,222.5322
+Loading,iThera,229.5519
+Loading,iThera,223.715
+Loading,iThera,140.3494
+Loading,iThera,236.2746
+Loading,iThera,217.4673
+Loading,iThera,228.5266
+Loading,iThera,142.2726
+Loading,iThera,233.2335
+Loading,iThera,217.8398
+Loading,iThera,224.2591
+Loading,iThera,141.4552
+Loading,iThera,234.3093
+Loading,iThera,218.9305
+Loading,iThera,227.9799
+Loading,iThera,236.8718
+Loading,iThera,234.9583
+Loading,iThera,142.1401
+Loading,iThera,243.285
+Loading,iThera,228.9128
+Reconstruction,BP,630.2741
+Reconstruction,BP,638.5812
+Reconstruction,BP,654.3068
+Reconstruction,BP,627.8716
+Reconstruction,BP,641.156
+Reconstruction,BP,628.1064
+Reconstruction,BP,635.3785
+Reconstruction,BP,626.4812
+Reconstruction,BP,629.3285
+Reconstruction,BP,629.2597
+Reconstruction,BP,629.9937
+Reconstruction,BP,632.9999
+Reconstruction,BP,627.3397
+Reconstruction,BP,630.1868
+Reconstruction,BP,633.0145
+Reconstruction,BP,640.3588
+Reconstruction,BP,642.3009
+Reconstruction,BP,647.2297
+Reconstruction,BP,629.0639
+Reconstruction,BP,627.5605
+Reconstruction,BP,640.1357
+Reconstruction,BP,632.6438
+Reconstruction,BP,629.7125
+Reconstruction,BP,633.6662
+Reconstruction,BP,628.322
+Reconstruction,BP,633.3545
+Reconstruction,BP,630.3917
+Reconstruction,BP,641.6855
+Reconstruction,BP,649.0481
+Reconstruction,BP,639.7038
+Reconstruction,BP,629.2497
+Reconstruction,BP,627.4138
+Reconstruction,BP,646.9232
+Reconstruction,BP,645.1785
+Reconstruction,BP,630.8644
+Reconstruction,BP,630.6717
+Reconstruction,BP,634.3986
+Reconstruction,BP,629.8175
+Reconstruction,BP,641.8097
+Reconstruction,BP,639.371
+Reconstruction,BP,629.013
+Reconstruction,BP,639.3705
+Reconstruction,BP,629.38
+Reconstruction,BP,633.2715
+Reconstruction,BP,631.1069
+Reconstruction,BP,631.3197
+Reconstruction,BP,630.7971
+Reconstruction,BP,637.2345
+Reconstruction,BP,629.7205
+Reconstruction,BP,644.2497
+Reconstruction,BP,628.6384
+Reconstruction,BP,630.91
+Reconstruction,BP,634.7035
+Reconstruction,BP,631.1147
+Reconstruction,BP,624.9866
+Reconstruction,BP,751.9676
+Reconstruction,BP,630.3915
+Reconstruction,BP,633.2112
+Reconstruction,BP,631.1449
+Reconstruction,BP,632.7635
+Reconstruction,BP,627.366
+Reconstruction,BP,630.747
+Reconstruction,BP,636.3958
+Reconstruction,BP,630.7451
+Reconstruction,BP,631.3712
+Reconstruction,BP,641.609
+Reconstruction,BP,625.5408
+Reconstruction,BP,627.6519
+Reconstruction,BP,631.5506
+Reconstruction,BP,629.0164
+Reconstruction,BP,629.9618
+Reconstruction,BP,637.611
+Reconstruction,BP,635.5825
+Reconstruction,BP,629.1995
+Reconstruction,BP,638.4156
+Reconstruction,BP,634.906
+Reconstruction,BP,635.2642
+Reconstruction,BP,638.5165
+Reconstruction,BP,632.905
+Reconstruction,BP,637.5909
+Reconstruction,BP,631.363
+Reconstruction,BP,648.5579
+Reconstruction,BP,637.5299
+Reconstruction,BP,628.0552
+Reconstruction,BP,631.5521
+Reconstruction,BP,627.892
+Reconstruction,BP,630.4499
+Reconstruction,BP,636.7723
+Reconstruction,BP,636.8331
+Reconstruction,BP,634.2167
+Reconstruction,BP,627.4621
+Reconstruction,BP,625.97
+Reconstruction,BP,639.9265
+Reconstruction,BP,639.3875
+Reconstruction,BP,628.8272
+Reconstruction,BP,638.8587
+Reconstruction,BP,631.765
+Reconstruction,BP,654.1727
+Reconstruction,BP,631.7024
+Reconstruction,BP,627.8016
+Reconstruction,Model-based,139029.4167
+Reconstruction,Model-based,138766.1595
+Reconstruction,Model-based,138538.5489
+Reconstruction,Model-based,138347.6194
+Reconstruction,Model-based,138319.3794
+Reconstruction,Model-based,138551.5511
+Reconstruction,Model-based,138650.9133
+Reconstruction,Model-based,138490.5398
+Reconstruction,Model-based,138317.6355
+Reconstruction,Model-based,138390.6201
+Reconstruction,Model-based,138442.853
+Reconstruction,Model-based,138529.5911
+Reconstruction,Model-based,138297.8707
+Reconstruction,Model-based,138494.4183
+Reconstruction,Model-based,138583.1858
+Reconstruction,Model-based,138262.2152
+Reconstruction,Model-based,138203.0588
+Reconstruction,Model-based,138390.8008
+Reconstruction,Model-based,138453.1343
+Reconstruction,Model-based,138317.2743
+Reconstruction,Model-based,138377.247
+Reconstruction,Model-based,138362.972
+Reconstruction,Model-based,139071.7643
+Reconstruction,Model-based,139037.2595
+Reconstruction,Model-based,138642.0841
+Reconstruction,Model-based,138861.6249
+Reconstruction,Model-based,138804.3831
+Reconstruction,Model-based,138963.0118
+Reconstruction,Model-based,138738.3537
+Reconstruction,Model-based,138976.2816
+Reconstruction,Model-based,138944.7731
+Reconstruction,Model-based,138826.4613
+Reconstruction,Model-based,138753.6115
+Reconstruction,Model-based,139000.2701
+Reconstruction,Model-based,138894.4497
+Reconstruction,Model-based,139924.8837
+Reconstruction,Model-based,138236.378
+Reconstruction,Model-based,138458.624
+Reconstruction,Model-based,138321.9243
+Reconstruction,Model-based,138611.7395
+Reconstruction,Model-based,138464.5801
+Reconstruction,Model-based,138521.5257
+Reconstruction,Model-based,138311.2941
+Reconstruction,Model-based,138332.8863
+Reconstruction,Model-based,138204.9155
+Reconstruction,Model-based,138303.5769
+Reconstruction,Model-based,138512.175
+Reconstruction,Model-based,138343.324
+Reconstruction,Model-based,138248.8903
+Reconstruction,Model-based,138279.1093
+Reconstruction,Model-based,138324.4623
+Reconstruction,Model-based,138348.248
+Reconstruction,Model-based,138234.7876
+Reconstruction,Model-based,138340.6742
+Reconstruction,Model-based,138426.4518
+Reconstruction,Model-based,138320.7888
+Reconstruction,Model-based,138270.2677
+Reconstruction,Model-based,138273.7185
+Reconstruction,Model-based,138317.8065
+Reconstruction,Model-based,138557.8321
+Reconstruction,Model-based,138327.9232
+Reconstruction,Model-based,139443.606
+Reconstruction,Model-based,139165.2931
+Reconstruction,Model-based,138800.5593
+Reconstruction,Model-based,139872.0102
+Reconstruction,Model-based,138796.4152
+Reconstruction,Model-based,138785.7003
+Reconstruction,Model-based,138701.6005
+Reconstruction,Model-based,138705.7717
+Reconstruction,Model-based,138799.5877
+Reconstruction,Model-based,138880.7208
+Reconstruction,Model-based,138837.5855
+Reconstruction,Model-based,138753.088
+Reconstruction,Model-based,138781.1442
+Reconstruction,Model-based,138864.6917
+Reconstruction,Model-based,138944.7631
+Reconstruction,Model-based,138793.4073
+Reconstruction,Model-based,138991.93
+Reconstruction,Model-based,139020.3271
+Reconstruction,Model-based,138894.0106
+Reconstruction,Model-based,138760.4632
+Reconstruction,Model-based,139000.6586
+Reconstruction,Model-based,138914.0284
+Reconstruction,Model-based,138841.8537
+Reconstruction,Model-based,138805.0181
+Reconstruction,Model-based,138894.5061
+Reconstruction,Model-based,138964.7816
+Reconstruction,Model-based,138962.5524
+Reconstruction,Model-based,138764.364
+Reconstruction,Model-based,138876.9578
+Reconstruction,Model-based,138962.876
+Reconstruction,Model-based,139107.2757
+Reconstruction,Model-based,138870.9932
+Reconstruction,Model-based,138911.8082
+Reconstruction,Model-based,138890.2321
+Reconstruction,Model-based,138832.4617
+Reconstruction,Model-based,138650.4068
+Reconstruction,Model-based,138860.7546
+Reconstruction,Model-based,138952.41
+Reconstruction,Model-based,138681.5834
+Reconstruction,"DeepMB, CPU",15116.393
+Reconstruction,"DeepMB, CPU",15176.1872
+Reconstruction,"DeepMB, CPU",15179.9395
+Reconstruction,"DeepMB, CPU",17960.5732
+Reconstruction,"DeepMB, CPU",18075.1411
+Reconstruction,"DeepMB, CPU",18503.032
+Reconstruction,"DeepMB, CPU",18904.4478
+Reconstruction,"DeepMB, CPU",18628.5287
+Reconstruction,"DeepMB, CPU",18605.5203
+Reconstruction,"DeepMB, CPU",18379.1812
+Reconstruction,"DeepMB, CPU",17672.901
+Reconstruction,"DeepMB, CPU",17470.1592
+Reconstruction,"DeepMB, CPU",17639.02
+Reconstruction,"DeepMB, CPU",17454.4422
+Reconstruction,"DeepMB, CPU",17740.3698
+Reconstruction,"DeepMB, CPU",17147.5461
+Reconstruction,"DeepMB, CPU",17317.3649
+Reconstruction,"DeepMB, CPU",17459.35
+Reconstruction,"DeepMB, CPU",17644.0597
+Reconstruction,"DeepMB, CPU",17718.6795
+Reconstruction,"DeepMB, CPU",17612.6849
+Reconstruction,"DeepMB, CPU",17512.9994
+Reconstruction,"DeepMB, CPU",17560.1605
+Reconstruction,"DeepMB, CPU",17291.3614
+Reconstruction,"DeepMB, CPU",18510.3364
+Reconstruction,"DeepMB, CPU",16778.7566
+Reconstruction,"DeepMB, CPU",16559.88
+Reconstruction,"DeepMB, CPU",16497.4835
+Reconstruction,"DeepMB, CPU",17247.2645
+Reconstruction,"DeepMB, CPU",17700.7904
+Reconstruction,"DeepMB, CPU",18020.5269
+Reconstruction,"DeepMB, CPU",17444.5188
+Reconstruction,"DeepMB, CPU",17059.4238
+Reconstruction,"DeepMB, CPU",16538.2705
+Reconstruction,"DeepMB, CPU",16903.8058
+Reconstruction,"DeepMB, CPU",16140.125
+Reconstruction,"DeepMB, CPU",16396.2209
+Reconstruction,"DeepMB, CPU",16843.076
+Reconstruction,"DeepMB, CPU",16634.4854
+Reconstruction,"DeepMB, CPU",17237.1497
+Reconstruction,"DeepMB, CPU",16628.1906
+Reconstruction,"DeepMB, CPU",16596.4433
+Reconstruction,"DeepMB, CPU",16387.6964
+Reconstruction,"DeepMB, CPU",16744.6128
+Reconstruction,"DeepMB, CPU",16250.5791
+Reconstruction,"DeepMB, CPU",16729.4835
+Reconstruction,"DeepMB, CPU",16651.6199
+Reconstruction,"DeepMB, CPU",16448.908
+Reconstruction,"DeepMB, CPU",16772.9375
+Reconstruction,"DeepMB, CPU",16756.8228
+Reconstruction,"DeepMB, CPU",16801.7692
+Reconstruction,"DeepMB, CPU",16428.8425
+Reconstruction,"DeepMB, CPU",16583.2115
+Reconstruction,"DeepMB, CPU",16961.1041
+Reconstruction,"DeepMB, CPU",17383.906
+Reconstruction,"DeepMB, CPU",17087.8873
+Reconstruction,"DeepMB, CPU",16959.805
+Reconstruction,"DeepMB, CPU",16767.8428
+Reconstruction,"DeepMB, CPU",16870.9715
+Reconstruction,"DeepMB, CPU",17266.9825
+Reconstruction,"DeepMB, CPU",17271.3886
+Reconstruction,"DeepMB, CPU",16083.2189
+Reconstruction,"DeepMB, CPU",16305.091
+Reconstruction,"DeepMB, CPU",16706.9363
+Reconstruction,"DeepMB, CPU",16806.1136
+Reconstruction,"DeepMB, CPU",17235.9243
+Reconstruction,"DeepMB, CPU",16738.8165
+Reconstruction,"DeepMB, CPU",17083.2219
+Reconstruction,"DeepMB, CPU",17566.253
+Reconstruction,"DeepMB, CPU",18322.9424
+Reconstruction,"DeepMB, CPU",20476.9437
+Reconstruction,"DeepMB, CPU",18297.2665
+Reconstruction,"DeepMB, CPU",17867.2355
+Reconstruction,"DeepMB, CPU",19891.2077
+Reconstruction,"DeepMB, CPU",20470.699
+Reconstruction,"DeepMB, CPU",19407.5432
+Reconstruction,"DeepMB, CPU",18338.8915
+Reconstruction,"DeepMB, CPU",18467.9558
+Reconstruction,"DeepMB, CPU",17810.8275
+Reconstruction,"DeepMB, CPU",17683.4062
+Reconstruction,"DeepMB, CPU",18362.2295
+Reconstruction,"DeepMB, CPU",18330.412
+Reconstruction,"DeepMB, CPU",18489.2715
+Reconstruction,"DeepMB, CPU",18699.3245
+Reconstruction,"DeepMB, CPU",18411.9363
+Reconstruction,"DeepMB, CPU",18773.2837
+Reconstruction,"DeepMB, CPU",19880.7857
+Reconstruction,"DeepMB, CPU",20449.0435
+Reconstruction,"DeepMB, CPU",19317.589
+Reconstruction,"DeepMB, CPU",19202.0677
+Reconstruction,"DeepMB, CPU",19766.1453
+Reconstruction,"DeepMB, CPU",21560.287
+Reconstruction,"DeepMB, CPU",20662.4335
+Reconstruction,"DeepMB, CPU",21000.858
+Reconstruction,"DeepMB, CPU",20457.179
+Reconstruction,"DeepMB, CPU",19243.6697
+Reconstruction,"DeepMB, CPU",25709.893
+Reconstruction,"DeepMB, CPU",21681.8812
+Reconstruction,"DeepMB, CPU",20316.8268
+Reconstruction,"DeepMB, CPU",21212.9887
+Reconstruction,"DeepMB, GPU",387.1833
+Reconstruction,"DeepMB, GPU",390.4708
+Reconstruction,"DeepMB, GPU",386.5198
+Reconstruction,"DeepMB, GPU",389.3692
+Reconstruction,"DeepMB, GPU",384.7032
+Reconstruction,"DeepMB, GPU",387.6011
+Reconstruction,"DeepMB, GPU",387.904
+Reconstruction,"DeepMB, GPU",389.3129
+Reconstruction,"DeepMB, GPU",390.7738
+Reconstruction,"DeepMB, GPU",388.4921
+Reconstruction,"DeepMB, GPU",387.7767
+Reconstruction,"DeepMB, GPU",385.1548
+Reconstruction,"DeepMB, GPU",386.4921
+Reconstruction,"DeepMB, GPU",386.8978
+Reconstruction,"DeepMB, GPU",387.5621
+Reconstruction,"DeepMB, GPU",394.7311
+Reconstruction,"DeepMB, GPU",387.8899
+Reconstruction,"DeepMB, GPU",388.9275
+Reconstruction,"DeepMB, GPU",385.5423
+Reconstruction,"DeepMB, GPU",389.7005
+Reconstruction,"DeepMB, GPU",396.3218
+Reconstruction,"DeepMB, GPU",399.728
+Reconstruction,"DeepMB, GPU",387.327
+Reconstruction,"DeepMB, GPU",389.5863
+Reconstruction,"DeepMB, GPU",386.8787
+Reconstruction,"DeepMB, GPU",385.7001
+Reconstruction,"DeepMB, GPU",386.6442
+Reconstruction,"DeepMB, GPU",383.3932
+Reconstruction,"DeepMB, GPU",386.0622
+Reconstruction,"DeepMB, GPU",385.456
+Reconstruction,"DeepMB, GPU",384.8811
+Reconstruction,"DeepMB, GPU",389.6848
+Reconstruction,"DeepMB, GPU",389.9665
+Reconstruction,"DeepMB, GPU",392.1099
+Reconstruction,"DeepMB, GPU",389.8298
+Reconstruction,"DeepMB, GPU",391.7352
+Reconstruction,"DeepMB, GPU",393.1402
+Reconstruction,"DeepMB, GPU",390.4964
+Reconstruction,"DeepMB, GPU",393.6816
+Reconstruction,"DeepMB, GPU",394.4547
+Reconstruction,"DeepMB, GPU",396.5225
+Reconstruction,"DeepMB, GPU",389.3018
+Reconstruction,"DeepMB, GPU",388.5498
+Reconstruction,"DeepMB, GPU",391.1204
+Reconstruction,"DeepMB, GPU",392.7227
+Reconstruction,"DeepMB, GPU",393.4986
+Reconstruction,"DeepMB, GPU",398.9654
+Reconstruction,"DeepMB, GPU",392.9534
+Reconstruction,"DeepMB, GPU",396.7777
+Reconstruction,"DeepMB, GPU",396.4358
+Reconstruction,"DeepMB, GPU",395.9559
+Reconstruction,"DeepMB, GPU",396.9121
+Reconstruction,"DeepMB, GPU",399.274
+Reconstruction,"DeepMB, GPU",386.7755
+Reconstruction,"DeepMB, GPU",390.8232
+Reconstruction,"DeepMB, GPU",389.4383
+Reconstruction,"DeepMB, GPU",393.5267
+Reconstruction,"DeepMB, GPU",399.1688
+Reconstruction,"DeepMB, GPU",393.3999
+Reconstruction,"DeepMB, GPU",391.2931
+Reconstruction,"DeepMB, GPU",386.4436
+Reconstruction,"DeepMB, GPU",388.3537
+Reconstruction,"DeepMB, GPU",386.2036
+Reconstruction,"DeepMB, GPU",386.6484
+Reconstruction,"DeepMB, GPU",386.5802
+Reconstruction,"DeepMB, GPU",388.4272
+Reconstruction,"DeepMB, GPU",392.3807
+Reconstruction,"DeepMB, GPU",388.2428
+Reconstruction,"DeepMB, GPU",393.5312
+Reconstruction,"DeepMB, GPU",394.5691
+Reconstruction,"DeepMB, GPU",402.2258
+Reconstruction,"DeepMB, GPU",402.8015
+Reconstruction,"DeepMB, GPU",397.9915
+Reconstruction,"DeepMB, GPU",391.5481
+Reconstruction,"DeepMB, GPU",395.8415
+Reconstruction,"DeepMB, GPU",389.502
+Reconstruction,"DeepMB, GPU",388.4622
+Reconstruction,"DeepMB, GPU",401.1535
+Reconstruction,"DeepMB, GPU",393.1344
+Reconstruction,"DeepMB, GPU",396.9068
+Reconstruction,"DeepMB, GPU",403.4342
+Reconstruction,"DeepMB, GPU",394.2727
+Reconstruction,"DeepMB, GPU",391.857
+Reconstruction,"DeepMB, GPU",390.2175
+Reconstruction,"DeepMB, GPU",389.7568
+Reconstruction,"DeepMB, GPU",395.0431
+Reconstruction,"DeepMB, GPU",395.779
+Reconstruction,"DeepMB, GPU",393.3026
+Reconstruction,"DeepMB, GPU",395.378
+Reconstruction,"DeepMB, GPU",391.3504
+Reconstruction,"DeepMB, GPU",391.0332
+Reconstruction,"DeepMB, GPU",386.3079
+Reconstruction,"DeepMB, GPU",387.3989
+Reconstruction,"DeepMB, GPU",386.4944
+Reconstruction,"DeepMB, GPU",389.7873
+Reconstruction,"DeepMB, GPU",390.9138
+Reconstruction,"DeepMB, GPU",394.5347
+Reconstruction,"DeepMB, GPU",387.1629
+Reconstruction,"DeepMB, GPU",384.8537
+Reconstruction,"DeepMB, GPU",390.1738
+Unmixing,"2λ, 2 chromo., LS",1.168
+Unmixing,"2λ, 2 chromo., LS",1.5775
+Unmixing,"2λ, 2 chromo., LS",1.2651
+Unmixing,"2λ, 2 chromo., LS",1.2232
+Unmixing,"2λ, 2 chromo., LS",1.4028
+Unmixing,"2λ, 2 chromo., LS",1.1239
+Unmixing,"2λ, 2 chromo., LS",1.0948
+Unmixing,"2λ, 2 chromo., LS",1.7979
+Unmixing,"2λ, 2 chromo., LS",1.5995
+Unmixing,"2λ, 2 chromo., LS",1.3399
+Unmixing,"2λ, 2 chromo., LS",1.3179
+Unmixing,"2λ, 2 chromo., LS",1.1513
+Unmixing,"2λ, 2 chromo., LS",1.1825
+Unmixing,"2λ, 2 chromo., LS",1.1123
+Unmixing,"2λ, 2 chromo., LS",1.2267
+Unmixing,"2λ, 2 chromo., LS",1.843
+Unmixing,"2λ, 2 chromo., LS",1.3652
+Unmixing,"2λ, 2 chromo., LS",1.0986
+Unmixing,"2λ, 2 chromo., LS",1.472
+Unmixing,"2λ, 2 chromo., LS",1.4018
+Unmixing,"2λ, 2 chromo., LS",1.4364
+Unmixing,"2λ, 2 chromo., LS",1.3062
+Unmixing,"2λ, 2 chromo., LS",1.2278
+Unmixing,"2λ, 2 chromo., LS",1.1716
+Unmixing,"2λ, 2 chromo., LS",1.0554
+Unmixing,"2λ, 2 chromo., LS",1.032
+Unmixing,"2λ, 2 chromo., LS",1.1965
+Unmixing,"2λ, 2 chromo., LS",1.55
+Unmixing,"2λ, 2 chromo., LS",1.1208
+Unmixing,"2λ, 2 chromo., LS",1.0651
+Unmixing,"2λ, 2 chromo., LS",0.9953
+Unmixing,"2λ, 2 chromo., LS",0.9881
+Unmixing,"2λ, 2 chromo., LS",1.0415
+Unmixing,"2λ, 2 chromo., LS",1.5458
+Unmixing,"2λ, 2 chromo., LS",1.3063
+Unmixing,"2λ, 2 chromo., LS",1.6303
+Unmixing,"2λ, 2 chromo., LS",1.4247
+Unmixing,"2λ, 2 chromo., LS",1.0635
+Unmixing,"2λ, 2 chromo., LS",1.046
+Unmixing,"2λ, 2 chromo., LS",1.1285
+Unmixing,"2λ, 2 chromo., LS",1.3534
+Unmixing,"2λ, 2 chromo., LS",1.1946
+Unmixing,"2λ, 2 chromo., LS",1.1128
+Unmixing,"2λ, 2 chromo., LS",1.0286
+Unmixing,"2λ, 2 chromo., LS",0.9843
+Unmixing,"2λ, 2 chromo., LS",1.0295
+Unmixing,"2λ, 2 chromo., LS",1.2368
+Unmixing,"2λ, 2 chromo., LS",1.4297
+Unmixing,"2λ, 2 chromo., LS",1.3032
+Unmixing,"2λ, 2 chromo., LS",1.3528
+Unmixing,"2λ, 2 chromo., LS",1.3005
+Unmixing,"2λ, 2 chromo., LS",1.1155
+Unmixing,"2λ, 2 chromo., LS",1.0904
+Unmixing,"2λ, 2 chromo., LS",0.9258
+Unmixing,"2λ, 2 chromo., LS",1.4998
+Unmixing,"2λ, 2 chromo., LS",1.1484
+Unmixing,"2λ, 2 chromo., LS",1.0215
+Unmixing,"2λ, 2 chromo., LS",1.0671
+Unmixing,"2λ, 2 chromo., LS",1.0037
+Unmixing,"2λ, 2 chromo., LS",0.9848
+Unmixing,"2λ, 2 chromo., LS",1.3998
+Unmixing,"2λ, 2 chromo., LS",1.1992
+Unmixing,"2λ, 2 chromo., LS",1.0591
+Unmixing,"2λ, 2 chromo., LS",1.37
+Unmixing,"2λ, 2 chromo., LS",1.314
+Unmixing,"2λ, 2 chromo., LS",1.1657
+Unmixing,"2λ, 2 chromo., LS",1.0901
+Unmixing,"2λ, 2 chromo., LS",1.0615
+Unmixing,"2λ, 2 chromo., LS",1.0984
+Unmixing,"2λ, 2 chromo., LS",1.089
+Unmixing,"2λ, 2 chromo., LS",1.0427
+Unmixing,"2λ, 2 chromo., LS",0.975
+Unmixing,"2λ, 2 chromo., LS",0.9913
+Unmixing,"2λ, 2 chromo., LS",1.0254
+Unmixing,"2λ, 2 chromo., LS",0.9417
+Unmixing,"2λ, 2 chromo., LS",0.957
+Unmixing,"2λ, 2 chromo., LS",1.2061
+Unmixing,"2λ, 2 chromo., LS",1.4222
+Unmixing,"2λ, 2 chromo., LS",1.2027
+Unmixing,"2λ, 2 chromo., LS",1.0342
+Unmixing,"2λ, 2 chromo., LS",1.0376
+Unmixing,"2λ, 2 chromo., LS",1.0333
+Unmixing,"2λ, 2 chromo., LS",0.999
+Unmixing,"2λ, 2 chromo., LS",1.2062
+Unmixing,"2λ, 2 chromo., LS",1.1884
+Unmixing,"2λ, 2 chromo., LS",0.9769
+Unmixing,"2λ, 2 chromo., LS",0.9687
+Unmixing,"2λ, 2 chromo., LS",0.9935
+Unmixing,"2λ, 2 chromo., LS",0.9647
+Unmixing,"2λ, 2 chromo., LS",0.9899
+Unmixing,"2λ, 2 chromo., LS",1.0182
+Unmixing,"2λ, 2 chromo., LS",1.0579
+Unmixing,"2λ, 2 chromo., LS",1.2069
+Unmixing,"2λ, 2 chromo., LS",1.0647
+Unmixing,"2λ, 2 chromo., LS",1.8119
+Unmixing,"2λ, 2 chromo., LS",1.2705
+Unmixing,"2λ, 2 chromo., LS",1.03
+Unmixing,"2λ, 2 chromo., LS",1.0474
+Unmixing,"2λ, 2 chromo., LS",1.0137
+Unmixing,"2λ, 2 chromo., LS",1.3146
+Unmixing,"9λ, 4 chromo., LS",4.6372
+Unmixing,"9λ, 4 chromo., LS",4.3385
+Unmixing,"9λ, 4 chromo., LS",4.5292
+Unmixing,"9λ, 4 chromo., LS",4.8183
+Unmixing,"9λ, 4 chromo., LS",4.7837
+Unmixing,"9λ, 4 chromo., LS",4.6772
+Unmixing,"9λ, 4 chromo., LS",5.4356
+Unmixing,"9λ, 4 chromo., LS",4.6666
+Unmixing,"9λ, 4 chromo., LS",4.5486
+Unmixing,"9λ, 4 chromo., LS",5.1927
+Unmixing,"9λ, 4 chromo., LS",4.3894
+Unmixing,"9λ, 4 chromo., LS",4.1968
+Unmixing,"9λ, 4 chromo., LS",4.4947
+Unmixing,"9λ, 4 chromo., LS",4.8242
+Unmixing,"9λ, 4 chromo., LS",5.1899
+Unmixing,"9λ, 4 chromo., LS",5.0817
+Unmixing,"9λ, 4 chromo., LS",4.9925
+Unmixing,"9λ, 4 chromo., LS",4.7859
+Unmixing,"9λ, 4 chromo., LS",5.5522
+Unmixing,"9λ, 4 chromo., LS",5.615
+Unmixing,"9λ, 4 chromo., LS",4.6871
+Unmixing,"9λ, 4 chromo., LS",4.4352
+Unmixing,"9λ, 4 chromo., LS",5.2981
+Unmixing,"9λ, 4 chromo., LS",4.7139
+Unmixing,"9λ, 4 chromo., LS",4.6654
+Unmixing,"9λ, 4 chromo., LS",4.7656
+Unmixing,"9λ, 4 chromo., LS",6.3195
+Unmixing,"9λ, 4 chromo., LS",5.413
+Unmixing,"9λ, 4 chromo., LS",4.405
+Unmixing,"9λ, 4 chromo., LS",4.8881
+Unmixing,"9λ, 4 chromo., LS",5.3602
+Unmixing,"9λ, 4 chromo., LS",4.7028
+Unmixing,"9λ, 4 chromo., LS",5.6682
+Unmixing,"9λ, 4 chromo., LS",5.5502
+Unmixing,"9λ, 4 chromo., LS",4.179
+Unmixing,"9λ, 4 chromo., LS",5.1057
+Unmixing,"9λ, 4 chromo., LS",5.1417
+Unmixing,"9λ, 4 chromo., LS",5.4346
+Unmixing,"9λ, 4 chromo., LS",4.9921
+Unmixing,"9λ, 4 chromo., LS",4.6209
+Unmixing,"9λ, 4 chromo., LS",4.3805
+Unmixing,"9λ, 4 chromo., LS",4.6795
+Unmixing,"9λ, 4 chromo., LS",6.2432
+Unmixing,"9λ, 4 chromo., LS",4.8099
+Unmixing,"9λ, 4 chromo., LS",4.1566
+Unmixing,"9λ, 4 chromo., LS",5.2123
+Unmixing,"9λ, 4 chromo., LS",6.0779
+Unmixing,"9λ, 4 chromo., LS",4.6353
+Unmixing,"9λ, 4 chromo., LS",5.1839
+Unmixing,"9λ, 4 chromo., LS",4.7237
+Unmixing,"9λ, 4 chromo., LS",4.87
+Unmixing,"9λ, 4 chromo., LS",5.1409
+Unmixing,"9λ, 4 chromo., LS",4.7183
+Unmixing,"9λ, 4 chromo., LS",5.0043
+Unmixing,"9λ, 4 chromo., LS",4.3244
+Unmixing,"9λ, 4 chromo., LS",5.0262
+Unmixing,"9λ, 4 chromo., LS",4.7249
+Unmixing,"9λ, 4 chromo., LS",5.0239
+Unmixing,"9λ, 4 chromo., LS",4.8396
+Unmixing,"9λ, 4 chromo., LS",5.2088
+Unmixing,"9λ, 4 chromo., LS",4.6843
+Unmixing,"9λ, 4 chromo., LS",4.0859
+Unmixing,"9λ, 4 chromo., LS",4.4559
+Unmixing,"9λ, 4 chromo., LS",5.6003
+Unmixing,"9λ, 4 chromo., LS",4.5367
+Unmixing,"9λ, 4 chromo., LS",4.4905
+Unmixing,"9λ, 4 chromo., LS",4.7192
+Unmixing,"9λ, 4 chromo., LS",4.3595
+Unmixing,"9λ, 4 chromo., LS",5.1211
+Unmixing,"9λ, 4 chromo., LS",5.1821
+Unmixing,"9λ, 4 chromo., LS",5.1423
+Unmixing,"9λ, 4 chromo., LS",4.7467
+Unmixing,"9λ, 4 chromo., LS",4.044
+Unmixing,"9λ, 4 chromo., LS",4.9924
+Unmixing,"9λ, 4 chromo., LS",4.5943
+Unmixing,"9λ, 4 chromo., LS",4.0971
+Unmixing,"9λ, 4 chromo., LS",4.9807
+Unmixing,"9λ, 4 chromo., LS",4.2229
+Unmixing,"9λ, 4 chromo., LS",5.3751
+Unmixing,"9λ, 4 chromo., LS",4.6087
+Unmixing,"9λ, 4 chromo., LS",4.9231
+Unmixing,"9λ, 4 chromo., LS",4.6016
+Unmixing,"9λ, 4 chromo., LS",4.2952
+Unmixing,"9λ, 4 chromo., LS",4.0753
+Unmixing,"9λ, 4 chromo., LS",5.1659
+Unmixing,"9λ, 4 chromo., LS",4.63
+Unmixing,"9λ, 4 chromo., LS",4.6113
+Unmixing,"9λ, 4 chromo., LS",5.6458
+Unmixing,"9λ, 4 chromo., LS",5.4543
+Unmixing,"9λ, 4 chromo., LS",4.8555
+Unmixing,"9λ, 4 chromo., LS",5.7814
+Unmixing,"9λ, 4 chromo., LS",6.791
+Unmixing,"9λ, 4 chromo., LS",4.3518
+Unmixing,"9λ, 4 chromo., LS",5.3882
+Unmixing,"9λ, 4 chromo., LS",4.5875
+Unmixing,"9λ, 4 chromo., LS",4.1761
+Unmixing,"9λ, 4 chromo., LS",4.0255
+Unmixing,"9λ, 4 chromo., LS",4.0838
+Unmixing,"9λ, 4 chromo., LS",5.3562
+Unmixing,"9λ, 4 chromo., LS",4.4774
+Unmixing,"9λ, 4 chromo., NNLS",172.7642
+Unmixing,"9λ, 4 chromo., NNLS",172.9886
+Unmixing,"9λ, 4 chromo., NNLS",171.8935
+Unmixing,"9λ, 4 chromo., NNLS",173.8218
+Unmixing,"9λ, 4 chromo., NNLS",173.5563
+Unmixing,"9λ, 4 chromo., NNLS",175.6115
+Unmixing,"9λ, 4 chromo., NNLS",169.7082
+Unmixing,"9λ, 4 chromo., NNLS",170.8173
+Unmixing,"9λ, 4 chromo., NNLS",171.5657
+Unmixing,"9λ, 4 chromo., NNLS",171.0197
+Unmixing,"9λ, 4 chromo., NNLS",173.0549
+Unmixing,"9λ, 4 chromo., NNLS",175.902
+Unmixing,"9λ, 4 chromo., NNLS",170.8825
+Unmixing,"9λ, 4 chromo., NNLS",170.9471
+Unmixing,"9λ, 4 chromo., NNLS",171.922
+Unmixing,"9λ, 4 chromo., NNLS",172.8601
+Unmixing,"9λ, 4 chromo., NNLS",172.9806
+Unmixing,"9λ, 4 chromo., NNLS",173.7579
+Unmixing,"9λ, 4 chromo., NNLS",171.0426
+Unmixing,"9λ, 4 chromo., NNLS",173.0297
+Unmixing,"9λ, 4 chromo., NNLS",171.311
+Unmixing,"9λ, 4 chromo., NNLS",173.3918
+Unmixing,"9λ, 4 chromo., NNLS",172.4974
+Unmixing,"9λ, 4 chromo., NNLS",176.6747
+Unmixing,"9λ, 4 chromo., NNLS",180.1196
+Unmixing,"9λ, 4 chromo., NNLS",173.2539
+Unmixing,"9λ, 4 chromo., NNLS",173.4734
+Unmixing,"9λ, 4 chromo., NNLS",173.5584
+Unmixing,"9λ, 4 chromo., NNLS",175.7327
+Unmixing,"9λ, 4 chromo., NNLS",171.7479
+Unmixing,"9λ, 4 chromo., NNLS",171.2314
+Unmixing,"9λ, 4 chromo., NNLS",172.4239
+Unmixing,"9λ, 4 chromo., NNLS",170.9739
+Unmixing,"9λ, 4 chromo., NNLS",184.605
+Unmixing,"9λ, 4 chromo., NNLS",174.2179
+Unmixing,"9λ, 4 chromo., NNLS",171.0887
+Unmixing,"9λ, 4 chromo., NNLS",171.8879
+Unmixing,"9λ, 4 chromo., NNLS",172.6938
+Unmixing,"9λ, 4 chromo., NNLS",173.451
+Unmixing,"9λ, 4 chromo., NNLS",173.9835
+Unmixing,"9λ, 4 chromo., NNLS",175.655
+Unmixing,"9λ, 4 chromo., NNLS",171.1987
+Unmixing,"9λ, 4 chromo., NNLS",173.0011
+Unmixing,"9λ, 4 chromo., NNLS",171.8642
+Unmixing,"9λ, 4 chromo., NNLS",172.1483
+Unmixing,"9λ, 4 chromo., NNLS",172.2813
+Unmixing,"9λ, 4 chromo., NNLS",176.0265
+Unmixing,"9λ, 4 chromo., NNLS",172.0697
+Unmixing,"9λ, 4 chromo., NNLS",172.5738
+Unmixing,"9λ, 4 chromo., NNLS",169.5762
+Unmixing,"9λ, 4 chromo., NNLS",171.566
+Unmixing,"9λ, 4 chromo., NNLS",174.1477
+Unmixing,"9λ, 4 chromo., NNLS",173.3072
+Unmixing,"9λ, 4 chromo., NNLS",170.9155
+Unmixing,"9λ, 4 chromo., NNLS",172.5213
+Unmixing,"9λ, 4 chromo., NNLS",172.1661
+Unmixing,"9λ, 4 chromo., NNLS",172.7412
+Unmixing,"9λ, 4 chromo., NNLS",175.0239
+Unmixing,"9λ, 4 chromo., NNLS",172.806
+Unmixing,"9λ, 4 chromo., NNLS",171.8393
+Unmixing,"9λ, 4 chromo., NNLS",170.6508
+Unmixing,"9λ, 4 chromo., NNLS",183.008
+Unmixing,"9λ, 4 chromo., NNLS",171.9366
+Unmixing,"9λ, 4 chromo., NNLS",175.1625
+Unmixing,"9λ, 4 chromo., NNLS",170.1019
+Unmixing,"9λ, 4 chromo., NNLS",170.8609
+Unmixing,"9λ, 4 chromo., NNLS",170.5788
+Unmixing,"9λ, 4 chromo., NNLS",171.3513
+Unmixing,"9λ, 4 chromo., NNLS",169.8334
+Unmixing,"9λ, 4 chromo., NNLS",173.6171
+Unmixing,"9λ, 4 chromo., NNLS",174.1359
+Unmixing,"9λ, 4 chromo., NNLS",172.4066
+Unmixing,"9λ, 4 chromo., NNLS",172.067
+Unmixing,"9λ, 4 chromo., NNLS",173.3678
+Unmixing,"9λ, 4 chromo., NNLS",172.7799
+Unmixing,"9λ, 4 chromo., NNLS",174.214
+Unmixing,"9λ, 4 chromo., NNLS",172.446
+Unmixing,"9λ, 4 chromo., NNLS",171.245
+Unmixing,"9λ, 4 chromo., NNLS",170.6585
+Unmixing,"9λ, 4 chromo., NNLS",171.6831
+Unmixing,"9λ, 4 chromo., NNLS",176.9123
+Unmixing,"9λ, 4 chromo., NNLS",173.4525
+Unmixing,"9λ, 4 chromo., NNLS",180.0617
+Unmixing,"9λ, 4 chromo., NNLS",173.5436
+Unmixing,"9λ, 4 chromo., NNLS",171.7785
+Unmixing,"9λ, 4 chromo., NNLS",172.038
+Unmixing,"9λ, 4 chromo., NNLS",174.4932
+Unmixing,"9λ, 4 chromo., NNLS",172.2829
+Unmixing,"9λ, 4 chromo., NNLS",170.8026
+Unmixing,"9λ, 4 chromo., NNLS",172.8494
+Unmixing,"9λ, 4 chromo., NNLS",172.4116
+Unmixing,"9λ, 4 chromo., NNLS",171.6792
+Unmixing,"9λ, 4 chromo., NNLS",173.9968
+Unmixing,"9λ, 4 chromo., NNLS",173.1971
+Unmixing,"9λ, 4 chromo., NNLS",170.3241
+Unmixing,"9λ, 4 chromo., NNLS",170.8317
+Unmixing,"9λ, 4 chromo., NNLS",174.2124
+Unmixing,"9λ, 4 chromo., NNLS",173.5261
+Unmixing,"9λ, 4 chromo., NNLS",175.6944
+Unmixing,"9λ, 4 chromo., NNLS",172.0057
+Segmentation,1 class,375.817
+Segmentation,1 class,346.5444
+Segmentation,1 class,374.8268
+Segmentation,1 class,324.7999
+Segmentation,1 class,317.5998
+Segmentation,1 class,319.4905
+Segmentation,1 class,325.3571
+Segmentation,1 class,337.3679
+Segmentation,1 class,350.0389
+Segmentation,1 class,323.0331
+Segmentation,1 class,331.7907
+Segmentation,1 class,332.3193
+Segmentation,1 class,342.2602
+Segmentation,1 class,367.255
+Segmentation,1 class,322.0218
+Segmentation,1 class,330.2278
+Segmentation,1 class,332.1839
+Segmentation,1 class,331.9765
+Segmentation,1 class,328.7488
+Segmentation,1 class,317.0862
+Segmentation,1 class,355.6072
+Segmentation,1 class,342.114
+Segmentation,1 class,305.1886
+Segmentation,1 class,285.84
+Segmentation,1 class,290.5529
+Segmentation,1 class,301.4323
+Segmentation,1 class,314.5788
+Segmentation,1 class,303.3148
+Segmentation,1 class,295.3742
+Segmentation,1 class,283.8034
+Segmentation,1 class,298.3524
+Segmentation,1 class,294.7922
+Segmentation,1 class,281.4667
+Segmentation,1 class,275.3295
+Segmentation,1 class,289.9878
+Segmentation,1 class,293.9056
+Segmentation,1 class,296.3896
+Segmentation,1 class,302.4374
+Segmentation,1 class,309.2016
+Segmentation,1 class,285.1549
+Segmentation,1 class,335.4473
+Segmentation,1 class,310.6313
+Segmentation,1 class,303.2779
+Segmentation,1 class,279.6262
+Segmentation,1 class,270.9942
+Segmentation,1 class,287.9182
+Segmentation,1 class,276.265
+Segmentation,1 class,307.1422
+Segmentation,1 class,330.389
+Segmentation,1 class,298.8816
+Segmentation,1 class,309.7791
+Segmentation,1 class,314.7889
+Segmentation,1 class,305.6629
+Segmentation,1 class,305.5478
+Segmentation,1 class,306.9075
+Segmentation,1 class,304.6908
+Segmentation,1 class,309.7635
+Segmentation,1 class,280.7358
+Segmentation,1 class,293.2289
+Segmentation,1 class,318.3512
+Segmentation,1 class,317.2936
+Segmentation,1 class,308.8068
+Segmentation,1 class,298.4132
+Segmentation,1 class,281.8124
+Segmentation,1 class,268.9333
+Segmentation,1 class,300.419
+Segmentation,1 class,287.4137
+Segmentation,1 class,297.8884
+Segmentation,1 class,297.9712
+Segmentation,1 class,301.7724
+Segmentation,1 class,299.823
+Segmentation,1 class,300.0606
+Segmentation,1 class,294.2242
+Segmentation,1 class,279.9388
+Segmentation,1 class,322.552
+Segmentation,1 class,308.6503
+Segmentation,1 class,298.544
+Segmentation,1 class,315.5354
+Segmentation,1 class,308.0799
+Segmentation,1 class,283.651
+Segmentation,1 class,320.5745
+Segmentation,1 class,284.1732
+Segmentation,1 class,281.8669
+Segmentation,1 class,281.4226
+Segmentation,1 class,273.2173
+Segmentation,1 class,287.8347
+Segmentation,1 class,273.944
+Segmentation,1 class,285.9976
+Segmentation,1 class,328.2908
+Segmentation,1 class,358.7383
+Segmentation,1 class,308.7359
+Segmentation,1 class,294.2908
+Segmentation,1 class,300.5814
+Segmentation,1 class,289.6563
+Segmentation,1 class,286.9035
+Segmentation,1 class,353.5731
+Segmentation,1 class,273.3097
+Segmentation,1 class,284.5398
+Segmentation,1 class,292.8745
+Segmentation,1 class,291.981
+Segmentation,8 classes,297.7002
+Segmentation,8 classes,286.5959
+Segmentation,8 classes,299.9848
+Segmentation,8 classes,297.53
+Segmentation,8 classes,299.9674
+Segmentation,8 classes,352.5701
+Segmentation,8 classes,300.0257
+Segmentation,8 classes,301.5994
+Segmentation,8 classes,303.8665
+Segmentation,8 classes,301.9795
+Segmentation,8 classes,305.5934
+Segmentation,8 classes,302.4912
+Segmentation,8 classes,319.2494
+Segmentation,8 classes,303.7598
+Segmentation,8 classes,290.9316
+Segmentation,8 classes,307.7037
+Segmentation,8 classes,309.0383
+Segmentation,8 classes,293.7475
+Segmentation,8 classes,310.7687
+Segmentation,8 classes,301.1739
+Segmentation,8 classes,303.0934
+Segmentation,8 classes,313.5208
+Segmentation,8 classes,312.618
+Segmentation,8 classes,316.1764
+Segmentation,8 classes,305.8365
+Segmentation,8 classes,321.0335
+Segmentation,8 classes,303.9857
+Segmentation,8 classes,302.2193
+Segmentation,8 classes,290.4303
+Segmentation,8 classes,286.922
+Segmentation,8 classes,283.4697
+Segmentation,8 classes,283.0186
+Segmentation,8 classes,298.7336
+Segmentation,8 classes,303.6937
+Segmentation,8 classes,295.8595
+Segmentation,8 classes,313.8639
+Segmentation,8 classes,299.8002
+Segmentation,8 classes,314.0399
+Segmentation,8 classes,329.4817
+Segmentation,8 classes,329.9998
+Segmentation,8 classes,292.8848
+Segmentation,8 classes,340.9375
+Segmentation,8 classes,342.4954
+Segmentation,8 classes,317.3752
+Segmentation,8 classes,326.6433
+Segmentation,8 classes,314.109
+Segmentation,8 classes,307.5343
+Segmentation,8 classes,327.9651
+Segmentation,8 classes,316.174
+Segmentation,8 classes,313.7019
+Segmentation,8 classes,330.9601
+Segmentation,8 classes,321.8499
+Segmentation,8 classes,316.6109
+Segmentation,8 classes,320.055
+Segmentation,8 classes,421.3295
+Segmentation,8 classes,355.1159
+Segmentation,8 classes,318.2831
+Segmentation,8 classes,303.307
+Segmentation,8 classes,310.4886
+Segmentation,8 classes,420.6298
+Segmentation,8 classes,522.6558
+Segmentation,8 classes,421.5035
+Segmentation,8 classes,392.8154
+Segmentation,8 classes,383.9471
+Segmentation,8 classes,385.6163
+Segmentation,8 classes,394.2248
+Segmentation,8 classes,382.74
+Segmentation,8 classes,462.3848
+Segmentation,8 classes,711.3545
+Segmentation,8 classes,491.5247
+Segmentation,8 classes,412.0177
+Segmentation,8 classes,445.8125
+Segmentation,8 classes,424.3377
+Segmentation,8 classes,414.8508
+Segmentation,8 classes,376.512
+Segmentation,8 classes,414.3029
+Segmentation,8 classes,383.0687
+Segmentation,8 classes,414.7834
+Segmentation,8 classes,468.5998
+Segmentation,8 classes,442.7609
+Segmentation,8 classes,473.4783
+Segmentation,8 classes,421.8382
+Segmentation,8 classes,464.6668
+Segmentation,8 classes,454.123
+Segmentation,8 classes,454.3859
+Segmentation,8 classes,451.5563
+Segmentation,8 classes,522.5572
+Segmentation,8 classes,451.9867
+Segmentation,8 classes,442.0946
+Segmentation,8 classes,473.969
+Segmentation,8 classes,470.2071
+Segmentation,8 classes,458.296
+Segmentation,8 classes,436.4965
+Segmentation,8 classes,524.1005
+Segmentation,8 classes,559.1808
+Segmentation,8 classes,490.4797
+Segmentation,8 classes,487.878
+Segmentation,8 classes,521.1934
+Segmentation,8 classes,478.5142
+Segmentation,8 classes,513.2855
+ROI extraction,1 frame,1.6202
+ROI extraction,1 frame,1.5679
+ROI extraction,1 frame,2.0691
+ROI extraction,1 frame,1.9646
+ROI extraction,1 frame,2.1123
+ROI extraction,1 frame,1.8156
+ROI extraction,1 frame,2.435
+ROI extraction,1 frame,1.8749
+ROI extraction,1 frame,1.6693
+ROI extraction,1 frame,1.5539
+ROI extraction,1 frame,1.5981
+ROI extraction,1 frame,1.8256
+ROI extraction,1 frame,1.6881
+ROI extraction,1 frame,1.9318
+ROI extraction,1 frame,1.5445
+ROI extraction,1 frame,1.8595
+ROI extraction,1 frame,2.438
+ROI extraction,1 frame,1.8034
+ROI extraction,1 frame,1.7961
+ROI extraction,1 frame,2.0178
+ROI extraction,1 frame,1.8447
+ROI extraction,1 frame,1.7507
+ROI extraction,1 frame,1.765
+ROI extraction,1 frame,1.6217
+ROI extraction,1 frame,1.5323
+ROI extraction,1 frame,2.0869
+ROI extraction,1 frame,1.764
+ROI extraction,1 frame,1.8163
+ROI extraction,1 frame,1.7218
+ROI extraction,1 frame,1.9067
+ROI extraction,1 frame,1.739
+ROI extraction,1 frame,1.8791
+ROI extraction,1 frame,1.612
+ROI extraction,1 frame,1.7038
+ROI extraction,1 frame,2.6046
+ROI extraction,1 frame,1.7027
+ROI extraction,1 frame,1.7056
+ROI extraction,1 frame,2.0975
+ROI extraction,1 frame,2.094
+ROI extraction,1 frame,1.7431
+ROI extraction,1 frame,1.7922
+ROI extraction,1 frame,1.7724
+ROI extraction,1 frame,1.7757
+ROI extraction,1 frame,2.005
+ROI extraction,1 frame,1.7858
+ROI extraction,1 frame,1.8692
+ROI extraction,1 frame,1.6002
+ROI extraction,1 frame,1.6092
+ROI extraction,1 frame,1.7336
+ROI extraction,1 frame,1.8656
+ROI extraction,1 frame,1.7476
+ROI extraction,1 frame,1.7438
+ROI extraction,1 frame,1.6369
+ROI extraction,1 frame,1.9433
+ROI extraction,1 frame,1.6927
+ROI extraction,1 frame,1.5744
+ROI extraction,1 frame,1.5445
+ROI extraction,1 frame,1.5341
+ROI extraction,1 frame,1.8695
+ROI extraction,1 frame,2.25
+ROI extraction,1 frame,1.8927
+ROI extraction,1 frame,2.5749
+ROI extraction,1 frame,1.6819
+ROI extraction,1 frame,1.7458
+ROI extraction,1 frame,1.6328
+ROI extraction,1 frame,1.8657
+ROI extraction,1 frame,2.3931
+ROI extraction,1 frame,2.0841
+ROI extraction,1 frame,1.8134
+ROI extraction,1 frame,2.4008
+ROI extraction,1 frame,2.1039
+ROI extraction,1 frame,1.7004
+ROI extraction,1 frame,1.9147
+ROI extraction,1 frame,1.7203
+ROI extraction,1 frame,1.6719
+ROI extraction,1 frame,1.7293
+ROI extraction,1 frame,1.7398
+ROI extraction,1 frame,1.7005
+ROI extraction,1 frame,1.6036
+ROI extraction,1 frame,2.0426
+ROI extraction,1 frame,1.7615
+ROI extraction,1 frame,2.8752
+ROI extraction,1 frame,4.1344
+ROI extraction,1 frame,3.2245
+ROI extraction,1 frame,2.0607
+ROI extraction,1 frame,3.4989
+ROI extraction,1 frame,2.2991
+ROI extraction,1 frame,1.8039
+ROI extraction,1 frame,1.904
+ROI extraction,1 frame,1.6679
+ROI extraction,1 frame,1.7201
+ROI extraction,1 frame,1.8019
+ROI extraction,1 frame,1.6046
+ROI extraction,1 frame,1.5821
+ROI extraction,1 frame,2.0859
+ROI extraction,1 frame,1.5905
+ROI extraction,1 frame,1.5388
+ROI extraction,1 frame,1.5425
+ROI extraction,1 frame,1.5199
+ROI extraction,1 frame,1.5075
+ROI extraction,26 frames,46.1463
+ROI extraction,26 frames,44.744
+ROI extraction,26 frames,42.0241
+ROI extraction,26 frames,41.6346
+ROI extraction,26 frames,37.6985
+ROI extraction,26 frames,35.9977
+ROI extraction,26 frames,36.7202
+ROI extraction,26 frames,35.7822
+ROI extraction,26 frames,33.482
+ROI extraction,26 frames,34.322
+ROI extraction,26 frames,32.3781
+ROI extraction,26 frames,33.3129
+ROI extraction,26 frames,31.9413
+ROI extraction,26 frames,32.233
+ROI extraction,26 frames,31.2362
+ROI extraction,26 frames,29.302
+ROI extraction,26 frames,29.4183
+ROI extraction,26 frames,28.7707
+ROI extraction,26 frames,29.4704
+ROI extraction,26 frames,29.2515
+ROI extraction,26 frames,29.1633
+ROI extraction,26 frames,26.9596
+ROI extraction,26 frames,27.0689
+ROI extraction,26 frames,28.0781
+ROI extraction,26 frames,27.6638
+ROI extraction,26 frames,26.6112
+ROI extraction,26 frames,26.1908
+ROI extraction,26 frames,26.8126
+ROI extraction,26 frames,26.8483
+ROI extraction,26 frames,26.2352
+ROI extraction,26 frames,26.0084
+ROI extraction,26 frames,26.5659
+ROI extraction,26 frames,27.0383
+ROI extraction,26 frames,33.2222
+ROI extraction,26 frames,27.846
+ROI extraction,26 frames,26.605
+ROI extraction,26 frames,26.457
+ROI extraction,26 frames,25.9483
+ROI extraction,26 frames,25.7018
+ROI extraction,26 frames,25.1192
+ROI extraction,26 frames,26.4125
+ROI extraction,26 frames,25.602
+ROI extraction,26 frames,25.3402
+ROI extraction,26 frames,25.6528
+ROI extraction,26 frames,25.8454
+ROI extraction,26 frames,26.1852
+ROI extraction,26 frames,25.1738
+ROI extraction,26 frames,25.198
+ROI extraction,26 frames,24.9443
+ROI extraction,26 frames,25.9108
+ROI extraction,26 frames,25.2735
+ROI extraction,26 frames,25.6864
+ROI extraction,26 frames,24.2183
+ROI extraction,26 frames,24.6642
+ROI extraction,26 frames,23.9032
+ROI extraction,26 frames,24.454
+ROI extraction,26 frames,23.9279
+ROI extraction,26 frames,24.365
+ROI extraction,26 frames,24.0082
+ROI extraction,26 frames,24.4059
+ROI extraction,26 frames,23.6331
+ROI extraction,26 frames,23.4288
+ROI extraction,26 frames,25.3803
+ROI extraction,26 frames,25.2209
+ROI extraction,26 frames,24.9414
+ROI extraction,26 frames,24.4715
+ROI extraction,26 frames,24.4843
+ROI extraction,26 frames,24.063
+ROI extraction,26 frames,24.3189
+ROI extraction,26 frames,24.238
+ROI extraction,26 frames,24.3632
+ROI extraction,26 frames,24.3446
+ROI extraction,26 frames,24.5475
+ROI extraction,26 frames,24.3256
+ROI extraction,26 frames,24.6828
+ROI extraction,26 frames,24.0398
+ROI extraction,26 frames,23.5275
+ROI extraction,26 frames,24.6037
+ROI extraction,26 frames,24.1206
+ROI extraction,26 frames,25.4697
+ROI extraction,26 frames,24.3441
+ROI extraction,26 frames,25.4958
+ROI extraction,26 frames,25.7035
+ROI extraction,26 frames,24.7372
+ROI extraction,26 frames,23.938
+ROI extraction,26 frames,24.56
+ROI extraction,26 frames,24.045
+ROI extraction,26 frames,24.7335
+ROI extraction,26 frames,24.1179
+ROI extraction,26 frames,24.432
+ROI extraction,26 frames,24.1812
+ROI extraction,26 frames,23.7313
+ROI extraction,26 frames,24.9205
+ROI extraction,26 frames,24.136
+ROI extraction,26 frames,24.8158
+ROI extraction,26 frames,24.3421
+ROI extraction,26 frames,24.2616
+ROI extraction,26 frames,23.645
+ROI extraction,26 frames,24.4708
+ROI extraction,26 frames,24.0648
