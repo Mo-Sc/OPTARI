@@ -35,7 +35,7 @@ The easiest way to use OPTARI is one of the [standalone executables](https://mo-
 Alternatively, install from source into a Python 3.12 environment (the PATATO binaries OPTARI depends on are only available for 3.12):
 
 ```bash
-git clone git@github.com:Mo-Sc/OPTARI.git
+git clone https://github.com/Mo-Sc/OPTARI.git
 cd OPTARI
 pip install .
 optari
@@ -46,7 +46,7 @@ To try OPTARI, download and unzip the [test scans](https://mo-sc.github.io/OPTAR
 ## For Development
 
 ```bash
-git clone git@github.com:Mo-Sc/OPTARI.git
+git clone https://github.com/Mo-Sc/OPTARI.git
 cd OPTARI
 pip install -e ".[test,docs,dev]"
 pytest                     # run tests
@@ -57,7 +57,7 @@ To build the docs locally:
 mkdocs build --no-directory-urls --site-dir optari-docs
 ```
 
-**Note:** OPTARI currently depends on a [custom PATATO fork](https://github.com/Mo-Sc/patato/releases/tag/patari-v0.9.0) (see `pyproject.toml`). 
+**Note:** OPTARI currently depends on a [custom PATATO fork](https://github.com/Mo-Sc/patato) (see `pyproject.toml`). 
  
 To contribute to OPTARI, follow [Contributing](https://mo-sc.github.io/OPTARI/developer-guide/contributing/).
 

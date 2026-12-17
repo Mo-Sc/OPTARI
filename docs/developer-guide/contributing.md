@@ -5,7 +5,7 @@ Issues and pull requests are welcome on [GitHub](https://github.com/Mo-Sc/OPTARI
 ## Development install
 
 ```bash
-git clone git@github.com:Mo-Sc/OPTARI.git
+git clone https://github.com/Mo-Sc/OPTARI.git
 cd OPTARI
 pip install -e ".[test,docs,dev]"
 ```
