@@ -8,11 +8,12 @@ No Python, no terminal, no admin rights required.
 
 1. Download the executable for your operating system:
 
-    [:fontawesome-brands-apple: macOS (Apple Silicon)](https://github.com/Mo-Sc/OPTARI/releases/latest){ .md-button }
+    [:fontawesome-brands-apple: macOS (Silicon)](https://github.com/Mo-Sc/OPTARI/releases/latest){ .md-button }
     [:fontawesome-brands-windows: Windows](https://github.com/Mo-Sc/OPTARI/releases/latest){ .md-button }
     [:fontawesome-brands-linux: Linux](https://github.com/Mo-Sc/OPTARI/releases/latest){ .md-button }
+    [:fontawesome-brands-linux: Linux (GPU)](https://github.com/Mo-Sc/OPTARI/releases/latest){ .md-button }
 
-    Older versions are listed on the [releases page](https://github.com/Mo-Sc/OPTARI/releases).
+    Take the GPU version only for a Linux computer with an NVIDIA graphics card, see [GPU support](#gpu-support). Older versions are listed on the [releases page](https://github.com/Mo-Sc/OPTARI/releases).
 
 2. Unpack the downloaded archive and run the `optari-v` file.
 3. **On First run only** — your operating system may warn that the app is unverified, since it isn't signed:
@@ -62,8 +63,9 @@ See [Contributing](../developer-guide/contributing.md) for detailed information.
 
 ## GPU support
 
-GPU processing for DeepMB reconstruction and segmentation is only supported on Ubuntu and requires an NVIDIA GPU
-with the matching CUDA stack installed on the system (NVIDIA driver 580 or newer, CUDA 13, and cuDNN 9 for CUDA 13). Without them, both fall back to the CPU.
+DeepMB reconstruction and segmentation can run on an NVIDIA GPU under Linux. Use the **Linux (NVIDIA GPU)** executable (`optari-v...-gpu`). It contains CUDA 12 and cuDNN 9, so it only needs an NVIDIA driver of version 525 or newer and no CUDA installation.
+
+When installing from source, add the `gpu` dependencies: `pip install -e ".[gpu]"`.
 
 ## Uninstalling
 

@@ -29,6 +29,13 @@ jobs:
             exe_suffix: ""
             binary_path: target/release/pyapp
             uninstall_file: UNINSTALL_LINUX.txt
+          - os: ubuntu-22.04
+            os_name: linux-gpu
+            exe_suffix: ""
+            name_suffix: "-gpu"
+            features: gpu
+            binary_path: target/release/pyapp
+            uninstall_file: UNINSTALL_LINUX.txt
 
     steps:
       - name: Checkout Code
@@ -62,6 +69,7 @@ jobs:
           PYAPP_PROJECT_NAME: "optari"
           PYAPP_EXEC_SPEC: "optari.launcher:main"
           PYAPP_PYTHON_VERSION: "3.12"
+          PYAPP_PROJECT_FEATURES: ${{ matrix.features }}
         run: |
           # Find the built wheel file dynamically
           export PYAPP_PROJECT_PATH=$(ls dist/optari-*.whl | head -n 1)
@@ -76,7 +84,7 @@ jobs:
         run: |
           VERSION_TAG="${{ github.ref_name }}"
           VERSION_TAG="${VERSION_TAG//./-}"
-          FINAL_NAME="optari-${VERSION_TAG}${{ matrix.exe_suffix }}"
+          FINAL_NAME="optari-${VERSION_TAG}${{ matrix.name_suffix }}${{ matrix.exe_suffix }}"
           mv pyapp-source/${{ matrix.binary_path }} pyapp-source/target/release/$FINAL_NAME
           echo "FINAL_NAME=$FINAL_NAME" >> $GITHUB_ENV
 

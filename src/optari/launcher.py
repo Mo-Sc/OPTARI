@@ -1,5 +1,6 @@
 """Entry point of the ``optari`` command: logging, the napari window, the controller."""
 
+import importlib.util
 import logging
 from os import _exit as os_exit
 from pathlib import Path
@@ -20,6 +21,17 @@ from optari.widgets.settings_dialog import identification_dialog
 logger = logging.getLogger(__name__)
 
 
+def load_bundled_cuda() -> None:
+    """Load the CUDA and cuDNN libraries that the ``gpu`` dependencies install.
+    """
+    if importlib.util.find_spec("nvidia") is None:
+        return
+    import onnxruntime
+
+    onnxruntime.preload_dlls()
+    logger.info("loaded the bundled CUDA and cuDNN libraries")
+
+
 def main() -> None:
     """Run OPTARI until its window closes, then end the process with ``os._exit``."""
     log_file = configure_logging()
@@ -30,6 +42,7 @@ def main() -> None:
         settings.general.GUI_LOG_LEVEL,
         log_file,
     )
+    load_bundled_cuda()
 
     from napari import Viewer, run
 
